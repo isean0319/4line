@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>4호선 길음 ↔ 한성대입구 실시간 모니터</title>
+  <title>4호선 길음 ↔ 한성대입구 출발 모니터</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="4호선 모니터" />
@@ -20,6 +20,8 @@
       --muted: #94A3B8;
       --line4: #00A5DE;
       --line4-glow: rgba(0, 165, 222, 0.35);
+      --down-color: #6366F1;
+      --up-color: #00A5DE;
       --green: #22C55E;
       --amber: #F59E0B;
       --orange: #F97316;
@@ -43,7 +45,7 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
+      padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px);
       gap: 10px;
     }
 
@@ -164,48 +166,238 @@
     }
     .notice-bar.show { display: flex; }
 
-    /* Boarding Arrival Cards (Top 2-column compact: 하행 왼쪽, 상행 오른쪽) */
-    .boarding-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .boarding-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 9px 10px;
+    /* Two-Card Split Container */
+    .cards-stack {
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
+      gap: 10px;
+    }
+
+    .station-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 13px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .station-card.down-card {
+      border-top: 3px solid var(--down-color);
+    }
+
+    .station-card.up-card {
+      border-top: 3px solid var(--up-color);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .down-card .card-kicker { color: #818CF8; }
+    .up-card .card-kicker { color: #38BDF8; }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
       gap: 6px;
     }
 
-    .boarding-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 5px;
-    }
-
-    .boarding-title {
-      font-size: 12px;
+    .card-arrow {
+      font-size: 13px;
       font-weight: 700;
-      color: #fff;
+      color: var(--muted);
     }
 
-    .boarding-dir {
+    .dest-chip {
       font-size: 10px;
-      color: var(--line4);
-      font-weight: 600;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #CBD5E1;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
+    /* Horizontal Mini Track */
+    .h-track-wrap {
+      position: relative;
+      background: rgba(11, 17, 32, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 14px;
+      padding: 34px 18px 22px;
+      margin: 0;
+    }
+
+    .h-line {
+      position: relative;
+      height: 5px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.25);
+    }
+
+    .down-card .h-line-fill {
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.45), var(--down-color));
+    }
+
+    .up-card .h-line-fill {
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      background: linear-gradient(90deg, rgba(0, 165, 222, 0.45), var(--up-color));
+    }
+
+    .h-stations {
+      position: absolute;
+      inset: 0;
+    }
+
+    .h-node {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .h-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2.5px solid #94A3B8;
+    }
+
+    .h-dot.target {
+      width: 16px;
+      height: 16px;
+      border: 3px solid #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+    }
+
+    .down-card .h-dot.target {
+      background: var(--down-color);
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.85);
+    }
+
+    .up-card .h-dot.target {
+      background: var(--up-color);
+      box-shadow: 0 0 12px rgba(0, 165, 222, 0.85);
+    }
+
+    .h-label {
+      position: absolute;
+      top: 14px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .h-label.target {
+      color: #fff;
+      font-weight: 800;
+      font-size: 11.5px;
+      top: 16px;
+    }
+
+    .h-trains {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 0;
+      height: 36px;
+    }
+
+    .h-train-pin {
+      position: absolute;
+      bottom: 6px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 5;
+      transition: left 0.35s ease;
+    }
+
+    .h-train-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .down-card .h-train-pill {
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+    }
+
+    .up-card .h-train-pill {
+      background: linear-gradient(135deg, #0284C7, #00A5DE);
+    }
+
+    .h-train-pill.arrived {
+      border-color: #4ADE80;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.65);
+    }
+
+    .h-train-stem {
+      width: 2px;
+      height: 6px;
+      background: #7DD3FC;
+    }
+
+    .express-tag {
+      background: #EF4444;
+      color: #fff;
+      font-size: 8.5px;
+      padding: 1px 3px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    /* Upcoming Train Rows */
     .arrival-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .arrival-item {
@@ -213,11 +405,11 @@
       align-items: center;
       justify-content: space-between;
       background: var(--surface-2);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 9px;
-      padding: 6px 8px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 9px 11px;
       cursor: pointer;
-      gap: 4px;
+      gap: 8px;
     }
 
     .arrival-item:active {
@@ -229,10 +421,11 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      gap: 2px;
     }
 
     .arrival-loc {
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #fff;
       white-space: nowrap;
@@ -241,292 +434,61 @@
     }
 
     .arrival-sub {
-      font-size: 10px;
+      font-size: 10.5px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    .arrival-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
     .arrival-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
       background: rgba(0, 165, 222, 0.18);
       color: #38BDF8;
       white-space: nowrap;
-      flex-shrink: 0;
+    }
+
+    .down-card .arrival-badge {
+      background: rgba(99, 102, 241, 0.22);
+      color: #A5B4FC;
     }
 
     .arrival-badge.soon {
-      background: rgba(34, 197, 94, 0.2);
+      background: rgba(34, 197, 94, 0.22);
       color: #4ADE80;
     }
 
+    .tap-hint {
+      font-size: 9px;
+      color: var(--muted);
+    }
+
     .empty-arrival {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
       text-align: center;
-      padding: 10px 0;
+      padding: 14px 0;
+      background: var(--surface-2);
+      border-radius: 12px;
     }
 
-    /* Main Track Card (Fills remaining screen height) */
-    .track-card {
-      flex: 1;
-      min-height: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 10px 8px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .track-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-      flex-shrink: 0;
-    }
-
-    .track-header h2 {
-      font-size: 12.5px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .track-hint {
-      font-size: 10px;
-      color: #38BDF8;
-      background: rgba(0, 165, 222, 0.12);
-      border: 1px solid rgba(0, 165, 222, 0.28);
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .dir-labels {
-      display: grid;
-      grid-template-columns: 1fr 78px 1fr;
+    /* Footer hint */
+    .footer-hint {
       text-align: center;
-      font-size: 10px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      flex-shrink: 0;
-    }
-
-    .dir-labels strong {
-      display: block;
-      color: #CBD5E1;
       font-size: 10.5px;
-    }
-
-    /* Dual-track Canvas */
-    .map-area {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      background: rgba(11, 17, 32, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.1);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .focus-zone {
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      top: 25%;
-      height: 50%;
-      border-radius: 12px;
-      background: rgba(0, 165, 222, 0.06);
-      border: 1px solid rgba(0, 165, 222, 0.22);
-      pointer-events: none;
-    }
-
-    .focus-zone-label {
-      position: absolute;
-      right: 8px;
-      top: 5px;
-      font-size: 9px;
-      color: rgba(56, 189, 248, 0.75);
-      font-weight: 600;
-    }
-
-    .track-line {
-      position: absolute;
-      top: 6%;
-      bottom: 6%;
-      width: 5px;
-      border-radius: 4px;
-      background: var(--line4);
-      box-shadow: 0 0 10px var(--line4-glow);
-      transform: translateX(-50%);
-      pointer-events: none;
-    }
-
-    /* 하행(왼쪽), 상행(오른쪽) */
-    .track-line.down { left: calc(50% - 26px); }
-    .track-line.up { left: calc(50% + 26px); }
-
-    /* Station Nodes */
-    .station-row {
-      position: absolute;
-      left: 0;
-      right: 0;
-      transform: translateY(-50%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .station-dot {
-      position: absolute;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--bg);
-      border: 2.5px solid #E2E8F0;
-      transform: translateX(-50%);
-      z-index: 2;
-    }
-
-    /* 하행(왼쪽), 상행(오른쪽) */
-    .station-dot.down { left: calc(50% - 26px); }
-    .station-dot.up { left: calc(50% + 26px); }
-
-    .station-dot.focus {
-      border-color: #38BDF8;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
-    }
-
-    .station-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: #CBD5E1;
-      background: rgba(15, 23, 42, 0.9);
-      padding: 2px 7px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      z-index: 3;
-      white-space: nowrap;
-    }
-
-    .station-label.focus {
-      background: var(--line4);
-      color: #fff;
-      font-weight: 800;
-      border-color: #7DD3FC;
-      box-shadow: 0 0 10px var(--line4-glow);
-    }
-
-    /* Train Badges with Track Connector */
-    .train-pin {
-      position: absolute;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      cursor: pointer;
-      z-index: 5;
-      transition: top 0.35s ease;
-    }
-
-    /* 하행(왼쪽 트랙 바깥), 상행(오른쪽 트랙 바깥) */
-    .train-pin.down {
-      right: calc(50% + 36px);
-      align-items: flex-end;
-    }
-
-    .train-pin.up {
-      left: calc(50% + 36px);
-      align-items: flex-start;
-    }
-
-    .train-connector {
-      position: absolute;
-      top: 50%;
-      width: 10px;
-      height: 2px;
-      background: #7DD3FC;
-      transform: translateY(-50%);
-    }
-
-    .train-pin.down .train-connector { right: -10px; }
-    .train-pin.up .train-connector { left: -10px; }
-
-    .train-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 7px;
-      border-radius: 8px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #fff;
-      white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-    }
-
-    .train-pin.down .train-badge {
-      background: linear-gradient(135deg, #4F46E5, #6366F1);
-    }
-
-    .train-pin.up .train-badge {
-      background: linear-gradient(135deg, #0284C7, #00A5DE);
-    }
-
-    .train-badge.arrived {
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.55);
-      border-color: #4ADE80;
-    }
-
-    .express-tag {
-      background: #EF4444;
-      color: #fff;
-      font-size: 9px;
-      padding: 1px 3px;
-      border-radius: 4px;
-      font-weight: 800;
-    }
-
-    .train-sub {
-      font-size: 9px;
-      color: #CBD5E1;
-      background: rgba(15, 23, 42, 0.85);
-      padding: 1px 5px;
-      border-radius: 5px;
-      margin-top: 2px;
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      white-space: nowrap;
-    }
-
-    /* Legend */
-    .legend {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 6px;
-      font-size: 10px;
       color: var(--muted);
       flex-shrink: 0;
-    }
-
-    .legend span {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .leg-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
     }
 
     /* Compact Floating Congestion Popover */
@@ -738,7 +700,7 @@
       <div class="header-left">
         <div class="line-badge">4</div>
         <div class="title-group">
-          <h1>길음 ↔ 한성대입구</h1>
+          <h1>길음 · 한성대입구 출발</h1>
           <div class="meta-row">
             <span id="clockText">--:--:--</span>
             <span id="modeBadge" class="mode-badge sim"><span class="dot"></span>시뮬레이션</span>
@@ -757,52 +719,52 @@
       <span id="noticeText">API 연동 실패로 시뮬레이션 모드로 표시 중입니다.</span>
     </div>
 
-    <!-- Top Compact Boarding Arrival Lists (하행 왼쪽, 상행 오른쪽) -->
-    <section class="boarding-grid">
-      <div class="boarding-card">
-        <div class="boarding-header">
-          <span class="boarding-title">길음역 탑승</span>
-          <span class="boarding-dir">→ 한성대 방면</span>
+    <!-- Two Departure Cards -->
+    <main class="cards-stack">
+      <!-- Card 1: 하행 (길음역 출발 → 한성대입구 방면) -->
+      <section class="station-card down-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-kicker">▼ 하행 · 출근 방면</span>
+            <div class="card-title">길음역 <span class="card-arrow">→ 한성대입구</span></div>
+          </div>
+          <span class="dest-chip">사당·오이도행</span>
         </div>
+
+        <div class="h-track-wrap">
+          <div class="h-trains" id="gireumTrackTrains"></div>
+          <div class="h-line">
+            <div class="h-line-fill"></div>
+            <div class="h-stations" id="gireumTrackStations"></div>
+          </div>
+        </div>
+
         <div class="arrival-list" id="gireumArrivals"></div>
-      </div>
+      </section>
 
-      <div class="boarding-card">
-        <div class="boarding-header">
-          <span class="boarding-title">한성대입구 탑승</span>
-          <span class="boarding-dir">→ 길음 방면</span>
+      <!-- Card 2: 상행 (한성대입구 출발 → 길음역 방면) -->
+      <section class="station-card up-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-kicker">▲ 상행 · 퇴근 방면</span>
+            <div class="card-title">한성대입구 <span class="card-arrow">→ 길음역</span></div>
+          </div>
+          <span class="dest-chip">불암산·진접행</span>
         </div>
+
+        <div class="h-track-wrap">
+          <div class="h-trains" id="hansungTrackTrains"></div>
+          <div class="h-line">
+            <div class="h-line-fill"></div>
+            <div class="h-stations" id="hansungTrackStations"></div>
+          </div>
+        </div>
+
         <div class="arrival-list" id="hansungArrivals"></div>
-      </div>
-    </section>
+      </section>
+    </main>
 
-    <!-- Dual-Track Live Map (하행 왼쪽, 상행 오른쪽) -->
-    <section class="track-card">
-      <div class="track-header">
-        <h2>실시간 구간 열차 위치</h2>
-        <span class="track-hint">열차 터치 → 호차별 혼잡도</span>
-      </div>
-      <div class="dir-labels">
-        <div><strong>▼ 한성대 방면 (하행)</strong>사당·오이도행</div>
-        <div><strong>역</strong></div>
-        <div><strong>▲ 길음 방면 (상행)</strong>불암산·진접행</div>
-      </div>
-      <div class="map-area" id="mapArea">
-        <div class="focus-zone">
-          <span class="focus-zone-label">핵심 구간</span>
-        </div>
-        <div class="track-line down"></div>
-        <div class="track-line up"></div>
-        <div id="stationsLayer"></div>
-        <div id="trainsLayer"></div>
-      </div>
-      <div class="legend">
-        <span><span class="leg-dot" style="background:var(--green)"></span>도착</span>
-        <span><span class="leg-dot" style="background:#38BDF8"></span>진입</span>
-        <span><span class="leg-dot" style="background:#CBD5E1"></span>출발</span>
-        <span><span class="express-tag">급</span>급행</span>
-      </div>
-    </section>
+    <div class="footer-hint">열차 배지나 도착 카드를 터치하면 1~10호차 혼잡도를 볼 수 있습니다</div>
   </div>
 
   <!-- Compact Congestion Popover -->
@@ -860,15 +822,9 @@
       "충무로", "명동", "회현", "서울역", "숙대입구", "삼각지", "신용산", "이촌", "동작"
     ];
 
-    const MAP_STATIONS = [
-      { name: "미아사거리", top: 13, focus: false },
-      { name: "길음", top: 32, focus: true },
-      { name: "성신여대입구", top: 50, focus: false },
-      { name: "한성대입구", top: 68, focus: true },
-      { name: "혜화", top: 87, focus: false }
-    ];
-
-    const MAP_STATION_TOP = Object.fromEntries(MAP_STATIONS.map(s => [s.name, s.top]));
+    // 가로 미니 트랙 정의 (왼쪽 -> 오른쪽 진행, 마지막 역이 탑승역)
+    const GIREUM_TRACK = ["수유", "미아", "미아사거리", "길음"];
+    const HANSUNG_TRACK = ["동대문역사문화공원", "동대문", "혜화", "한성대입구"];
 
     const STATE = {
       proxyUrl: localStorage.getItem("l4_proxy_url") || DEFAULT_PROXY_URL,
@@ -880,16 +836,19 @@
       selectedTrainNo: null
     };
 
-    // Elements
     const clockText = document.getElementById("clockText");
     const modeBadge = document.getElementById("modeBadge");
     const countdownText = document.getElementById("countdownText");
     const noticeBar = document.getElementById("noticeBar");
     const noticeText = document.getElementById("noticeText");
+
+    const gireumTrackStations = document.getElementById("gireumTrackStations");
+    const gireumTrackTrains = document.getElementById("gireumTrackTrains");
     const gireumArrivals = document.getElementById("gireumArrivals");
+
+    const hansungTrackStations = document.getElementById("hansungTrackStations");
+    const hansungTrackTrains = document.getElementById("hansungTrackTrains");
     const hansungArrivals = document.getElementById("hansungArrivals");
-    const stationsLayer = document.getElementById("stationsLayer");
-    const trainsLayer = document.getElementById("trainsLayer");
 
     const popoverBackdrop = document.getElementById("popoverBackdrop");
     const congestionPopover = document.getElementById("congestionPopover");
@@ -912,6 +871,11 @@
       if (s === "성신여대입구(돈암)") return "성신여대입구";
       if (s === "한성대입구(삼선교)") return "한성대입구";
       return s.replace(/\(.*?\)/g, "");
+    }
+
+    function shortStationLabel(name) {
+      if (name === "동대문역사문화공원") return "동대문역사";
+      return name;
     }
 
     function statusText(code) {
@@ -947,14 +911,14 @@
 
     function getSimulatedTrains() {
       return [
-        { trainNo: "4112", statnNm: "한성대입구", updnLine: "0", statnTnm: "불암산", trainSttus: "2", directAt: "0" },
-        { trainNo: "4114", statnNm: "길음", updnLine: "0", statnTnm: "진접", trainSttus: "0", directAt: "0" },
-        { trainNo: "4116", statnNm: "미아사거리", updnLine: "0", statnTnm: "불암산", trainSttus: "1", directAt: "0" },
-        { trainNo: "4110", statnNm: "동대문", updnLine: "0", statnTnm: "불암산", trainSttus: "2", directAt: "0" },
-        { trainNo: "4211", statnNm: "미아사거리", updnLine: "1", statnTnm: "사당", trainSttus: "1", directAt: "0" },
-        { trainNo: "4213", statnNm: "미아", updnLine: "1", statnTnm: "오이도", trainSttus: "2", directAt: "0" },
-        { trainNo: "4215", statnNm: "한성대입구", updnLine: "1", statnTnm: "안산", trainSttus: "2", directAt: "1" },
-        { trainNo: "4209", statnNm: "길음", updnLine: "1", statnTnm: "사당", trainSttus: "0", directAt: "0" }
+        // 하행 (길음역 접근)
+        { trainNo: "4209", statnNm: "길음", updnLine: "1", statnTnm: "사당", trainSttus: "0", directAt: "0" },
+        { trainNo: "4211", statnNm: "미아사거리", updnLine: "1", statnTnm: "오이도", trainSttus: "2", directAt: "0" },
+        { trainNo: "4213", statnNm: "수유", updnLine: "1", statnTnm: "안산", trainSttus: "1", directAt: "1" },
+        // 상행 (한성대입구 접근)
+        { trainNo: "4112", statnNm: "혜화", updnLine: "0", statnTnm: "불암산", trainSttus: "2", directAt: "0" },
+        { trainNo: "4114", statnNm: "동대문", updnLine: "0", statnTnm: "진접", trainSttus: "1", directAt: "0" },
+        { trainNo: "4116", statnNm: "동대문역사문화공원", updnLine: "0", statnTnm: "불암산", trainSttus: "0", directAt: "0" }
       ];
     }
 
@@ -980,7 +944,7 @@
         STATE.trains = list.map(t => ({
           trainNo: String(t.trainNo || ""),
           statnNm: normalizeStation(t.statnNm),
-          updnLine: String(t.updnLine), // 0: 상행(길음 방면), 1: 하행(한성대 방면)
+          updnLine: String(t.updnLine),
           statnTnm: normalizeStation(t.statnTnm),
           trainSttus: String(t.trainSttus || "2"),
           directAt: String(t.directAt || "0")
@@ -1018,81 +982,77 @@
       return candidates.slice(0, 2);
     }
 
-    function renderStations() {
-      stationsLayer.innerHTML = MAP_STATIONS.map(s => `
-        <div class="station-row" style="top: ${s.top}%">
-          <div class="station-dot down ${s.focus ? "focus" : ""}"></div>
-          <div class="station-label ${s.focus ? "focus" : ""}">${s.name}</div>
-          <div class="station-dot up ${s.focus ? "focus" : ""}"></div>
-        </div>
-      `).join("");
-    }
-
-    function calcTrainTop(train) {
-      const base = MAP_STATION_TOP[train.statnNm];
-      if (base === undefined) return null;
-      const dir = train.updnLine === "0" ? -1 : 1;
-      if (train.trainSttus === "0") return base - dir * 4.5;
-      if (train.trainSttus === "2") return base + dir * 4.5;
-      return base;
-    }
-
-    function renderArrivalList(el, list) {
-      if (!list.length) {
-        el.innerHTML = `<div class="empty-arrival">접근 열차 정보 없음</div>`;
-        return;
-      }
-      el.innerHTML = list.map((t, i) => {
-        const badgeText = t.stopsAway === 0
-          ? (t.trainSttus === "1" ? "도착" : "곧 도착")
-          : `${t.stopsAway}전역`;
-        const isSoon = t.stopsAway <= 1;
+    function renderMiniTrack(stationsEl, trainsEl, stationList, dirCode) {
+      const count = stationList.length;
+      stationsEl.innerHTML = stationList.map((name, i) => {
+        const pct = (i / (count - 1)) * 100;
+        const isTarget = i === count - 1;
         return `
-          <div class="arrival-item" data-train-no="${t.trainNo}">
-            <div class="arrival-left">
-              <div class="arrival-loc">${i === 0 ? "이번" : "다음"} · ${t.statnNm} ${statusText(t.trainSttus)}</div>
-              <div class="arrival-sub">${t.trainNo} (${t.statnTnm}행)${t.directAt === "1" ? " 급" : ""}</div>
+          <div class="h-node" style="left: ${pct}%">
+            <div class="h-dot ${isTarget ? "target" : ""}"></div>
+            <span class="h-label ${isTarget ? "target" : ""}">${shortStationLabel(name)}</span>
+          </div>
+        `;
+      }).join("");
+
+      const onTrack = [];
+      for (const t of STATE.trains) {
+        if (t.updnLine !== dirCode) continue;
+        const idx = stationList.indexOf(t.statnNm);
+        if (idx === -1) continue;
+        if (idx === count - 1 && t.trainSttus === "2") continue; // 탑승역 이미 출발
+
+        let pos = idx;
+        if (t.trainSttus === "0" && idx > 0) pos = idx - 0.35; // 진입 중
+        else if (t.trainSttus === "2" && idx < count - 1) pos = idx + 0.35; // 출발 이동 중
+        const pct = Math.max(0, Math.min(100, (pos / (count - 1)) * 100));
+        onTrack.push({ ...t, pct });
+      }
+
+      onTrack.sort((a, b) => a.pct - b.pct);
+
+      trainsEl.innerHTML = onTrack.map(t => {
+        const arrivedClass = t.trainSttus === "1" ? "arrived" : "";
+        return `
+          <div class="h-train-pin" style="left: ${t.pct}%" data-train-no="${t.trainNo}">
+            <div class="h-train-pill ${arrivedClass}">
+              <span>${t.trainNo}</span>
+              ${t.directAt === "1" ? `<span class="express-tag">급</span>` : ""}
             </div>
-            <span class="arrival-badge ${isSoon ? "soon" : ""}">${badgeText}</span>
+            <div class="h-train-stem"></div>
           </div>
         `;
       }).join("");
     }
 
-    function renderTrains() {
-      const visible = STATE.trains
-        .map(t => ({ ...t, top: calcTrainTop(t) }))
-        .filter(t => t.top !== null);
-
-      ["0", "1"].forEach(dir => {
-        const group = visible.filter(t => t.updnLine === dir).sort((a, b) => a.top - b.top);
-        for (let i = 1; i < group.length; i++) {
-          if (group[i].top - group[i - 1].top < 11) {
-            group[i].top = Math.min(93, group[i - 1].top + 11);
-          }
-        }
-      });
-
-      trainsLayer.innerHTML = visible.map(t => {
-        const isUp = t.updnLine === "0";
-        const arrow = isUp ? "▲" : "▼";
-        const arrivedClass = t.trainSttus === "1" ? "arrived" : "";
+    function renderArrivalList(el, list) {
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-arrival">접근 중인 열차 정보 없음</div>`;
+        return;
+      }
+      el.innerHTML = list.map((t, i) => {
+        const badgeText = t.stopsAway === 0
+          ? (t.trainSttus === "1" ? "당역 도착" : "곧 도착")
+          : `${t.stopsAway}정거장 전`;
+        const isSoon = t.stopsAway <= 1;
         return `
-          <div class="train-pin ${isUp ? "up" : "down"}" style="top: ${t.top}%" data-train-no="${t.trainNo}">
-            <span class="train-connector"></span>
-            <div class="train-badge ${arrivedClass}">
-              <span>${arrow} ${t.trainNo} ${t.statnTnm}행</span>
-              ${t.directAt === "1" ? `<span class="express-tag">급</span>` : ""}
+          <div class="arrival-item" data-train-no="${t.trainNo}">
+            <div class="arrival-left">
+              <div class="arrival-loc">${i === 0 ? "이번 열차" : "다음 열차"} · ${t.statnNm} ${statusText(t.trainSttus)}</div>
+              <div class="arrival-sub">${t.trainNo} (${t.statnTnm}행)${t.directAt === "1" ? " 급행" : ""}</div>
             </div>
-            <div class="train-sub">${t.statnNm} ${statusText(t.trainSttus)}</div>
+            <div class="arrival-right">
+              <span class="arrival-badge ${isSoon ? "soon" : ""}">${badgeText}</span>
+              <span class="tap-hint">혼잡도 보기</span>
+            </div>
           </div>
         `;
       }).join("");
     }
 
     function render() {
-      renderStations();
-      renderTrains();
+      renderMiniTrack(gireumTrackStations, gireumTrackTrains, GIREUM_TRACK, "1");
+      renderMiniTrack(hansungTrackStations, hansungTrackTrains, HANSUNG_TRACK, "0");
       renderArrivalList(gireumArrivals, getUpcomingTrains("길음", "1"));
       renderArrivalList(hansungArrivals, getUpcomingTrains("한성대입구", "0"));
     }
