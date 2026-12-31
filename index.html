@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>4호선 길음 ↔ 한성대입구 실시간 모니터</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="4호선 모니터" />
+  <meta name="theme-color" content="#0B1120" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2300A5DE'/%3E%3Ctext x='50' y='67' font-family='sans-serif' font-size='56' font-weight='800' fill='white' text-anchor='middle'%3E4%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2300A5DE'/%3E%3Ctext x='50' y='67' font-family='sans-serif' font-size='56' font-weight='800' fill='white' text-anchor='middle'%3E4%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0B1120;
+      --surface: #131C31;
+      --surface-2: #1A2540;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --line4: #00A5DE;
+      --line4-glow: rgba(0, 165, 222, 0.35);
+      --green: #22C55E;
+      --amber: #F59E0B;
+      --orange: #F97316;
+      --red: #EF4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+
+    .app {
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
+      gap: 10px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .line-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--line4);
+      color: #fff;
+      font-weight: 800;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px var(--line4-glow);
+    }
+
+    .title-group h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .mode-badge.live {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ADE80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .mode-badge.sim {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FBBF24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* Error Banner */
+    .notice-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #FCD34D;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .notice-bar.show { display: flex; }
+
+    /* Boarding Arrival Cards (Top 2-column compact) */
+    .boarding-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .boarding-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .boarding-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+
+    .boarding-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .boarding-dir {
+      font-size: 10px;
+      color: var(--line4);
+      font-weight: 600;
+    }
+
+    .arrival-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .arrival-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 9px;
+      padding: 6px 8px;
+      cursor: pointer;
+      gap: 4px;
+    }
+
+    .arrival-item:active {
+      border-color: var(--line4);
+      background: rgba(0, 165, 222, 0.14);
+    }
+
+    .arrival-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .arrival-loc {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .arrival-sub {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .arrival-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(0, 165, 222, 0.18);
+      color: #38BDF8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .arrival-badge.soon {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ADE80;
+    }
+
+    .empty-arrival {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    /* Main Track Card (Fills remaining screen height) */
+    .track-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 10px 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .track-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .track-header h2 {
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .track-hint {
+      font-size: 10px;
+      color: #38BDF8;
+      background: rgba(0, 165, 222, 0.12);
+      border: 1px solid rgba(0, 165, 222, 0.28);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .dir-labels {
+      display: grid;
+      grid-template-columns: 1fr 78px 1fr;
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .dir-labels strong {
+      display: block;
+      color: #CBD5E1;
+      font-size: 10.5px;
+    }
+
+    /* Dual-track Canvas */
+    .map-area {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: rgba(11, 17, 32, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .focus-zone {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 25%;
+      height: 50%;
+      border-radius: 12px;
+      background: rgba(0, 165, 222, 0.06);
+      border: 1px solid rgba(0, 165, 222, 0.22);
+      pointer-events: none;
+    }
+
+    .focus-zone-label {
+      position: absolute;
+      right: 8px;
+      top: 5px;
+      font-size: 9px;
+      color: rgba(56, 189, 248, 0.75);
+      font-weight: 600;
+    }
+
+    .track-line {
+      position: absolute;
+      top: 6%;
+      bottom: 6%;
+      width: 5px;
+      border-radius: 4px;
+      background: var(--line4);
+      box-shadow: 0 0 10px var(--line4-glow);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .track-line.up { left: calc(50% - 26px); }
+    .track-line.down { left: calc(50% + 26px); }
+
+    /* Station Nodes */
+    .station-row {
+      position: absolute;
+      left: 0;
+      right: 0;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .station-dot {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2.5px solid #E2E8F0;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    .station-dot.up { left: calc(50% - 26px); }
+    .station-dot.down { left: calc(50% + 26px); }
+
+    .station-dot.focus {
+      border-color: #38BDF8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+    }
+
+    .station-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #CBD5E1;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      z-index: 3;
+      white-space: nowrap;
+    }
+
+    .station-label.focus {
+      background: var(--line4);
+      color: #fff;
+      font-weight: 800;
+      border-color: #7DD3FC;
+      box-shadow: 0 0 10px var(--line4-glow);
+    }
+
+    /* Train Badges with Track Connector */
+    .train-pin {
+      position: absolute;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      z-index: 5;
+      transition: top 0.35s ease;
+    }
+
+    .train-pin.up {
+      right: calc(50% + 36px);
+      align-items: flex-end;
+    }
+
+    .train-pin.down {
+      left: calc(50% + 36px);
+      align-items: flex-start;
+    }
+
+    .train-connector {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 2px;
+      background: #7DD3FC;
+      transform: translateY(-50%);
+    }
+
+    .train-pin.up .train-connector { right: -10px; }
+    .train-pin.down .train-connector { left: -10px; }
+
+    .train-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .train-pin.up .train-badge {
+      background: linear-gradient(135deg, #0284C7, #00A5DE);
+    }
+
+    .train-pin.down .train-badge {
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+    }
+
+    .train-badge.arrived {
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.55);
+      border-color: #4ADE80;
+    }
+
+    .express-tag {
+      background: #EF4444;
+      color: #fff;
+      font-size: 9px;
+      padding: 1px 3px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    .train-sub {
+      font-size: 9px;
+      color: #CBD5E1;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 1px 5px;
+      border-radius: 5px;
+      margin-top: 2px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      white-space: nowrap;
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .leg-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* Compact Floating Congestion Popover */
+    .popover-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+    }
+    .popover-backdrop.open { display: block; }
+
+    .congestion-popover {
+      position: fixed;
+      width: min(300px, calc(100vw - 24px));
+      background: #162038;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 11px 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      z-index: 50;
+      display: none;
+    }
+    .congestion-popover.open { display: block; }
+
+    .pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .pop-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pop-source {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #FBBF24;
+    }
+    .pop-source.live {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ADE80;
+    }
+
+    .pop-close {
+      background: rgba(148, 163, 184, 0.15);
+      border: none;
+      color: #CBD5E1;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pop-meta {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .cars-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+      align-items: end;
+      height: 54px;
+      padding: 4px 2px 0;
+    }
+
+    .car-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+
+    .car-bar {
+      width: 100%;
+      border-radius: 4px 4px 2px 2px;
+      transition: height 0.3s ease;
+      min-height: 8px;
+    }
+
+    .car-num {
+      font-size: 9px;
+      color: #CBD5E1;
+      font-weight: 600;
+    }
+
+    .pop-foot {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+    }
+
+    .pop-rec { color: #4ADE80; font-weight: 700; }
+    .pop-note { color: var(--muted); font-size: 9.5px; }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h3 {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #CBD5E1;
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: #fff;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .field input:focus { border-color: var(--line4); }
+
+    .field-hint {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      background: var(--line4);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="line-badge">4</div>
+        <div class="title-group">
+          <h1>길음 ↔ 한성대입구</h1>
+          <div class="meta-row">
+            <span id="clockText">--:--:--</span>
+            <span id="modeBadge" class="mode-badge sim"><span class="dot"></span>시뮬레이션</span>
+            <span id="countdownText">15초</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="refreshBtn" title="새로고침" aria-label="새로고침">↻</button>
+        <button class="icon-btn" id="settingsBtn" title="API 설정" aria-label="API 설정">⚙</button>
+      </div>
+    </header>
+
+    <div class="notice-bar" id="noticeBar">
+      <span>⚠</span>
+      <span id="noticeText">API 연동 실패로 시뮬레이션 모드로 표시 중입니다.</span>
+    </div>
+
+    <!-- Top Compact Boarding Arrival Lists (2 stations x 2 upcoming trains) -->
+    <section class="boarding-grid">
+      <div class="boarding-card">
+        <div class="boarding-header">
+          <span class="boarding-title">길음역 탑승</span>
+          <span class="boarding-dir">→ 한성대 방면</span>
+        </div>
+        <div class="arrival-list" id="gireumArrivals"></div>
+      </div>
+
+      <div class="boarding-card">
+        <div class="boarding-header">
+          <span class="boarding-title">한성대입구 탑승</span>
+          <span class="boarding-dir">→ 길음 방면</span>
+        </div>
+        <div class="arrival-list" id="hansungArrivals"></div>
+      </div>
+    </section>
+
+    <!-- Dual-Track Live Map -->
+    <section class="track-card">
+      <div class="track-header">
+        <h2>실시간 구간 열차 위치</h2>
+        <span class="track-hint">열차 터치 → 호차별 혼잡도</span>
+      </div>
+      <div class="dir-labels">
+        <div><strong>▲ 길음 방면 (상행)</strong>불암산·진접행</div>
+        <div><strong>역</strong></div>
+        <div><strong>▼ 한성대 방면 (하행)</strong>사당·오이도행</div>
+      </div>
+      <div class="map-area" id="mapArea">
+        <div class="focus-zone">
+          <span class="focus-zone-label">핵심 구간</span>
+        </div>
+        <div class="track-line up"></div>
+        <div class="track-line down"></div>
+        <div id="stationsLayer"></div>
+        <div id="trainsLayer"></div>
+      </div>
+      <div class="legend">
+        <span><span class="leg-dot" style="background:var(--green)"></span>도착</span>
+        <span><span class="leg-dot" style="background:#38BDF8"></span>진입</span>
+        <span><span class="leg-dot" style="background:#CBD5E1"></span>출발</span>
+        <span><span class="express-tag">급</span>급행</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Compact Congestion Popover -->
+  <div class="popover-backdrop" id="popoverBackdrop"></div>
+  <div class="congestion-popover" id="congestionPopover" role="dialog" aria-label="호차별 혼잡도">
+    <div class="pop-head">
+      <div class="pop-title">
+        <span id="popTrainTitle">열차 정보</span>
+        <span id="popSource" class="pop-source">시뮬레이션</span>
+      </div>
+      <button class="pop-close" id="popClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="pop-meta" id="popMeta"></div>
+    <div class="cars-grid" id="popCars"></div>
+    <div class="pop-foot">
+      <span class="pop-rec" id="popRec">추천: -</span>
+      <span class="pop-note">1~10호차</span>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>API 인증키 설정</h3>
+      <div class="field">
+        <label for="proxyInput">Cloudflare Workers 프록시 주소</label>
+        <input type="url" id="proxyInput" placeholder="https://subway-proxy.deletesw.workers.dev" />
+        <div class="field-hint">HTTPS 및 CORS 차단을 우회하기 위한 중계 서버 주소입니다.</div>
+      </div>
+      <div class="field">
+        <label for="seoulKeyInput">서울 열린데이터광장 인증키 (실시간 열차 위치)</label>
+        <input type="text" id="seoulKeyInput" placeholder="인증키 붙여넣기" />
+        <div class="field-hint">입력 후 저장하면 실제 4호선 실시간 열차 위치가 표시됩니다.</div>
+      </div>
+      <div class="field">
+        <label for="dataGoKeyInput">공공데이터포털 일반 인증키 (실시간 혼잡도, 선택)</label>
+        <input type="text" id="dataGoKeyInput" placeholder="Decoding 인증키 붙여넣기" />
+        <div class="field-hint">미입력 또는 미응답 시 혼잡도는 시간대 기반 시뮬레이션으로 표시됩니다.</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="closeSettingsBtn">닫기</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">저장 및 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PROXY_URL = "https://subway-proxy.deletesw.workers.dev";
+    const REFRESH_SECONDS = 15;
+
+    // 4호선 상행(북쪽: 불암산/진접) -> 하행(남쪽: 사당/오이도) 순서
+    const ALL_STATIONS = [
+      "불암산", "상계", "노원", "창동", "쌍문", "수유", "미아", "미아사거리",
+      "길음", "성신여대입구", "한성대입구", "혜화", "동대문", "동대문역사문화공원",
+      "충무로", "명동", "회현", "서울역", "숙대입구", "삼각지", "신용산", "이촌", "동작"
+    ];
+
+    const MAP_STATIONS = [
+      { name: "미아사거리", top: 13, focus: false },
+      { name: "길음", top: 32, focus: true },
+      { name: "성신여대입구", top: 50, focus: false },
+      { name: "한성대입구", top: 68, focus: true },
+      { name: "혜화", top: 87, focus: false }
+    ];
+
+    const MAP_STATION_TOP = Object.fromEntries(MAP_STATIONS.map(s => [s.name, s.top]));
+
+    const STATE = {
+      proxyUrl: localStorage.getItem("l4_proxy_url") || DEFAULT_PROXY_URL,
+      seoulKey: localStorage.getItem("l4_seoul_key") || "",
+      dataGoKey: localStorage.getItem("l4_datago_key") || "",
+      trains: [],
+      isLive: false,
+      countdown: REFRESH_SECONDS,
+      selectedTrainNo: null
+    };
+
+    // Elements
+    const clockText = document.getElementById("clockText");
+    const modeBadge = document.getElementById("modeBadge");
+    const countdownText = document.getElementById("countdownText");
+    const noticeBar = document.getElementById("noticeBar");
+    const noticeText = document.getElementById("noticeText");
+    const gireumArrivals = document.getElementById("gireumArrivals");
+    const hansungArrivals = document.getElementById("hansungArrivals");
+    const stationsLayer = document.getElementById("stationsLayer");
+    const trainsLayer = document.getElementById("trainsLayer");
+
+    const popoverBackdrop = document.getElementById("popoverBackdrop");
+    const congestionPopover = document.getElementById("congestionPopover");
+    const popTrainTitle = document.getElementById("popTrainTitle");
+    const popSource = document.getElementById("popSource");
+    const popMeta = document.getElementById("popMeta");
+    const popCars = document.getElementById("popCars");
+    const popRec = document.getElementById("popRec");
+    const popClose = document.getElementById("popClose");
+
+    const settingsModal = document.getElementById("settingsModal");
+    const proxyInput = document.getElementById("proxyInput");
+    const seoulKeyInput = document.getElementById("seoulKeyInput");
+    const dataGoKeyInput = document.getElementById("dataGoKeyInput");
+
+    function normalizeStation(name) {
+      if (!name) return "";
+      let s = name.trim();
+      if (s === "당고개") return "불암산";
+      if (s === "성신여대입구(돈암)") return "성신여대입구";
+      if (s === "한성대입구(삼선교)") return "한성대입구";
+      return s.replace(/\(.*?\)/g, "");
+    }
+
+    function statusText(code) {
+      if (code === "0") return "진입";
+      if (code === "1") return "도착";
+      if (code === "2") return "출발";
+      return "운행중";
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      clockText.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+
+    function setMode(isLive, errorMsg = "") {
+      STATE.isLive = isLive;
+      if (isLive) {
+        modeBadge.className = "mode-badge live";
+        modeBadge.innerHTML = `<span class="dot"></span>실시간`;
+        noticeBar.classList.remove("show");
+      } else {
+        modeBadge.className = "mode-badge sim";
+        modeBadge.innerHTML = `<span class="dot"></span>시뮬레이션`;
+        if (errorMsg) {
+          noticeText.textContent = errorMsg;
+          noticeBar.classList.add("show");
+        } else {
+          noticeBar.classList.remove("show");
+        }
+      }
+    }
+
+    function getSimulatedTrains() {
+      return [
+        { trainNo: "4112", statnNm: "한성대입구", updnLine: "0", statnTnm: "불암산", trainSttus: "2", directAt: "0" },
+        { trainNo: "4114", statnNm: "길음", updnLine: "0", statnTnm: "진접", trainSttus: "0", directAt: "0" },
+        { trainNo: "4116", statnNm: "미아사거리", updnLine: "0", statnTnm: "불암산", trainSttus: "1", directAt: "0" },
+        { trainNo: "4110", statnNm: "동대문", updnLine: "0", statnTnm: "불암산", trainSttus: "2", directAt: "0" },
+        { trainNo: "4211", statnNm: "미아사거리", updnLine: "1", statnTnm: "사당", trainSttus: "1", directAt: "0" },
+        { trainNo: "4213", statnNm: "미아", updnLine: "1", statnTnm: "오이도", trainSttus: "2", directAt: "0" },
+        { trainNo: "4215", statnNm: "한성대입구", updnLine: "1", statnTnm: "안산", trainSttus: "2", directAt: "1" },
+        { trainNo: "4209", statnNm: "길음", updnLine: "1", statnTnm: "사당", trainSttus: "0", directAt: "0" }
+      ];
+    }
+
+    async function fetchTrains() {
+      if (!STATE.seoulKey.trim()) {
+        STATE.trains = getSimulatedTrains();
+        setMode(false, "설정(⚙)에서 서울 열린데이터광장 인증키를 입력하면 실시간으로 전환됩니다.");
+        render();
+        return;
+      }
+
+      const base = (STATE.proxyUrl || DEFAULT_PROXY_URL).replace(/\/+$/, "");
+      const url = `${base}/?type=position&key=${encodeURIComponent(STATE.seoulKey.trim())}&line=${encodeURIComponent("4호선")}`;
+
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const list = data.realtimePositionList;
+        if (!Array.isArray(list) || list.length === 0) {
+          throw new Error(data.errorMessage?.message || data.error || "열차 데이터 없음");
+        }
+        STATE.trains = list.map(t => ({
+          trainNo: String(t.trainNo || ""),
+          statnNm: normalizeStation(t.statnNm),
+          updnLine: String(t.updnLine), // 0: 상행(길음 방면), 1: 하행(한성대 방면)
+          statnTnm: normalizeStation(t.statnTnm),
+          trainSttus: String(t.trainSttus || "2"),
+          directAt: String(t.directAt || "0")
+        }));
+        setMode(true);
+      } catch (err) {
+        STATE.trains = getSimulatedTrains();
+        setMode(false, `실시간 연결 실패(${err.message}) — 시뮬레이션 모드로 표시 중`);
+      }
+      render();
+    }
+
+    function getUpcomingTrains(targetStation, dirCode) {
+      const targetIdx = ALL_STATIONS.indexOf(targetStation);
+      if (targetIdx === -1) return [];
+
+      const candidates = [];
+      for (const t of STATE.trains) {
+        if (t.updnLine !== dirCode) continue;
+        const idx = ALL_STATIONS.indexOf(t.statnNm);
+        if (idx === -1) continue;
+
+        // dirCode "1"(하행, 한성대 방면): index가 증가하는 방향이므로 idx <= targetIdx 인 열차
+        // dirCode "0"(상행, 길음 방면): index가 감소하는 방향이므로 idx >= targetIdx 인 열차
+        const stopsAway = dirCode === "1" ? targetIdx - idx : idx - targetIdx;
+        if (stopsAway < 0) continue;
+        if (stopsAway === 0 && t.trainSttus === "2") continue; // 이미 출발한 열차 제외
+
+        candidates.push({ ...t, stopsAway });
+      }
+
+      candidates.sort((a, b) => {
+        if (a.stopsAway !== b.stopsAway) return a.stopsAway - b.stopsAway;
+        return Number(b.trainSttus) - Number(a.trainSttus);
+      });
+
+      return candidates.slice(0, 2);
+    }
+
+    function renderStations() {
+      stationsLayer.innerHTML = MAP_STATIONS.map(s => `
+        <div class="station-row" style="top: ${s.top}%">
+          <div class="station-dot up ${s.focus ? "focus" : ""}"></div>
+          <div class="station-label ${s.focus ? "focus" : ""}">${s.name}</div>
+          <div class="station-dot down ${s.focus ? "focus" : ""}"></div>
+        </div>
+      `).join("");
+    }
+
+    function calcTrainTop(train) {
+      const base = MAP_STATION_TOP[train.statnNm];
+      if (base === undefined) return null;
+      // 진행 방향에 따라 역 기준 미세 오프셋 적용
+      const dir = train.updnLine === "0" ? -1 : 1; // 0: 위쪽(상행), 1: 아래쪽(하행)
+      if (train.trainSttus === "0") return base - dir * 4.5; // 진입 중
+      if (train.trainSttus === "2") return base + dir * 4.5; // 출발 이동 중
+      return base; // 도착
+    }
+
+    function renderArrivalList(el, list) {
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-arrival">접근 열차 정보 없음</div>`;
+        return;
+      }
+      el.innerHTML = list.map((t, i) => {
+        const badgeText = t.stopsAway === 0
+          ? (t.trainSttus === "1" ? "도착" : "곧 도착")
+          : `${t.stopsAway}전역`;
+        const isSoon = t.stopsAway <= 1;
+        return `
+          <div class="arrival-item" data-train-no="${t.trainNo}">
+            <div class="arrival-left">
+              <div class="arrival-loc">${i === 0 ? "이번" : "다음"} · ${t.statnNm} ${statusText(t.trainSttus)}</div>
+              <div class="arrival-sub">${t.trainNo} (${t.statnTnm}행)${t.directAt === "1" ? " 급" : ""}</div>
+            </div>
+            <span class="arrival-badge ${isSoon ? "soon" : ""}">${badgeText}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTrains() {
+      const visible = STATE.trains
+        .map(t => ({ ...t, top: calcTrainTop(t) }))
+        .filter(t => t.top !== null);
+
+      // 같은 방향에서 배지가 겹치지 않도록 최소 간격(11%) 보정
+      ["0", "1"].forEach(dir => {
+        const group = visible.filter(t => t.updnLine === dir).sort((a, b) => a.top - b.top);
+        for (let i = 1; i < group.length; i++) {
+          if (group[i].top - group[i - 1].top < 11) {
+            group[i].top = Math.min(93, group[i - 1].top + 11);
+          }
+        }
+      });
+
+      trainsLayer.innerHTML = visible.map(t => {
+        const isUp = t.updnLine === "0";
+        const arrow = isUp ? "▲" : "▼";
+        const arrivedClass = t.trainSttus === "1" ? "arrived" : "";
+        return `
+          <div class="train-pin ${isUp ? "up" : "down"}" style="top: ${t.top}%" data-train-no="${t.trainNo}">
+            <span class="train-connector"></span>
+            <div class="train-badge ${arrivedClass}">
+              <span>${arrow} ${t.trainNo} ${t.statnTnm}행</span>
+              ${t.directAt === "1" ? `<span class="express-tag">급</span>` : ""}
+            </div>
+            <div class="train-sub">${t.statnNm} ${statusText(t.trainSttus)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      renderStations();
+      renderTrains();
+      renderArrivalList(gireumArrivals, getUpcomingTrains("길음", "1"));
+      renderArrivalList(hansungArrivals, getUpcomingTrains("한성대입구", "0"));
+    }
+
+    function levelColor(pct) {
+      if (pct >= 130) return "var(--red)";
+      if (pct >= 100) return "var(--orange)";
+      if (pct >= 70) return "var(--amber)";
+      return "var(--green)";
+    }
+
+    function getSimulatedCongestion(trainNo) {
+      let seed = 0;
+      for (let i = 0; i < trainNo.length; i++) seed += trainNo.charCodeAt(i);
+      const hour = new Date().getHours();
+      const isRush = (hour >= 7 && hour <= 9) || (hour >= 18 && hour <= 20);
+      const base = isRush ? 95 : 55;
+      return Array.from({ length: 10 }, (_, idx) => {
+        const centerBoost = 22 - Math.abs(idx - 4.5) * 4.5;
+        const wave = ((seed + idx * 17) % 27) - 12;
+        return Math.max(20, Math.min(160, Math.round(base + centerBoost + wave)));
+      });
+    }
+
+    async function fetchCongestion(trainNo) {
+      if (!STATE.dataGoKey.trim()) {
+        return { values: getSimulatedCongestion(trainNo), live: false };
+      }
+      const base = (STATE.proxyUrl || DEFAULT_PROXY_URL).replace(/\/+$/, "");
+      const url = `${base}/?type=congestion&key=${encodeURIComponent(STATE.dataGoKey.trim())}&line=4&trainNo=${encodeURIComponent(trainNo)}`;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const item = data?.response?.body?.items?.item?.[0] || data?.data?.[0];
+        if (!item) throw new Error();
+        const arr = [];
+        for (let i = 1; i <= 10; i++) {
+          const val = Number(item[`car${i}`] ?? item[`c${i}`] ?? item[`congestionCar${i}`]);
+          arr.push(Number.isFinite(val) ? val : 60);
+        }
+        return { values: arr, live: true };
+      } catch {
+        return { values: getSimulatedCongestion(trainNo), live: false };
+      }
+    }
+
+    async function openPopover(trainNo, anchorEl) {
+      const train = STATE.trains.find(t => t.trainNo === trainNo);
+      if (!train) return;
+      STATE.selectedTrainNo = trainNo;
+
+      popTrainTitle.textContent = `${train.trainNo} ${train.statnTnm}행`;
+      popMeta.textContent = `현재 위치: ${train.statnNm} ${statusText(train.trainSttus)}`;
+      popSource.textContent = "조회중…";
+      popSource.className = "pop-source";
+      popCars.innerHTML = "";
+      popRec.textContent = "추천: 계산 중…";
+
+      // Anchor positioning with viewport clamping
+      const rect = anchorEl.getBoundingClientRect();
+      congestionPopover.classList.add("open");
+      popoverBackdrop.classList.add("open");
+
+      const popW = congestionPopover.offsetWidth || 280;
+      const popH = congestionPopover.offsetHeight || 150;
+
+      let left = rect.left + rect.width / 2 - popW / 2;
+      left = Math.max(12, Math.min(window.innerWidth - popW - 12, left));
+
+      let top = rect.bottom + 8;
+      if (top + popH > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - popH - 8);
+      }
+
+      congestionPopover.style.left = `${left}px`;
+      congestionPopover.style.top = `${top}px`;
+
+      const { values, live } = await fetchCongestion(trainNo);
+      if (STATE.selectedTrainNo !== trainNo) return;
+
+      popSource.textContent = live ? "실시간 API" : "시뮬레이션";
+      popSource.className = `pop-source ${live ? "live" : ""}`;
+
+      popCars.innerHTML = values.map((pct, i) => {
+        const h = Math.max(14, Math.min(100, Math.round((pct / 160) * 100)));
+        return `
+          <div class="car-col" title="${i + 1}호차 ${pct}%">
+            <div class="car-bar" style="height:${h}%; background:${levelColor(pct)}"></div>
+            <span class="car-num">${i + 1}</span>
+          </div>
+        `;
+      }).join("");
+
+      const ranked = values
+        .map((pct, idx) => ({ car: idx + 1, pct }))
+        .sort((a, b) => a.pct - b.pct)
+        .slice(0, 2)
+        .map(x => `${x.car}호차`);
+      popRec.textContent = `추천 여유 칸: ${ranked.join(" · ")}`;
+    }
+
+    function closePopover() {
+      STATE.selectedTrainNo = null;
+      congestionPopover.classList.remove("open");
+      popoverBackdrop.classList.remove("open");
+    }
+
+    // Delegated Click for trains & arrival rows
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-train-no]");
+      if (target) {
+        e.stopPropagation();
+        openPopover(target.getAttribute("data-train-no"), target);
+      }
+    });
+
+    popoverBackdrop.addEventListener("click", closePopover);
+    popClose.addEventListener("click", closePopover);
+
+    // Refresh & Countdown
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      STATE.countdown = REFRESH_SECONDS;
+      countdownText.textContent = `${STATE.countdown}초`;
+      fetchTrains();
+    });
+
+    // Settings Modal
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      proxyInput.value = STATE.proxyUrl;
+      seoulKeyInput.value = STATE.seoulKey;
+      dataGoKeyInput.value = STATE.dataGoKey;
+      settingsModal.classList.add("open");
+    });
+
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      settingsModal.classList.remove("open");
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      STATE.proxyUrl = proxyInput.value.trim() || DEFAULT_PROXY_URL;
+      STATE.seoulKey = seoulKeyInput.value.trim();
+      STATE.dataGoKey = dataGoKeyInput.value.trim();
+      localStorage.setItem("l4_proxy_url", STATE.proxyUrl);
+      localStorage.setItem("l4_seoul_key", STATE.seoulKey);
+      localStorage.setItem("l4_datago_key", STATE.dataGoKey);
+      settingsModal.classList.remove("open");
+      STATE.countdown = REFRESH_SECONDS;
+      fetchTrains();
+    });
+
+    // Boot
+    updateClock();
+    setInterval(updateClock, 1000);
+    setInterval(() => {
+      STATE.countdown -= 1;
+      if (STATE.countdown <= 0) {
+        STATE.countdown = REFRESH_SECONDS;
+        fetchTrains();
+      }
+      countdownText.textContent = `${STATE.countdown}초`;
+    }, 1000);
+
+    fetchTrains();
+  </script>
+</body>
+</html>
