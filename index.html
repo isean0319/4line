@@ -164,7 +164,7 @@
     }
     .notice-bar.show { display: flex; }
 
-    /* Boarding Arrival Cards (Top 2-column compact) */
+    /* Boarding Arrival Cards (Top 2-column compact: 하행 왼쪽, 상행 오른쪽) */
     .boarding-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -369,8 +369,9 @@
       pointer-events: none;
     }
 
-    .track-line.up { left: calc(50% - 26px); }
-    .track-line.down { left: calc(50% + 26px); }
+    /* 하행(왼쪽), 상행(오른쪽) */
+    .track-line.down { left: calc(50% - 26px); }
+    .track-line.up { left: calc(50% + 26px); }
 
     /* Station Nodes */
     .station-row {
@@ -395,8 +396,9 @@
       z-index: 2;
     }
 
-    .station-dot.up { left: calc(50% - 26px); }
-    .station-dot.down { left: calc(50% + 26px); }
+    /* 하행(왼쪽), 상행(오른쪽) */
+    .station-dot.down { left: calc(50% - 26px); }
+    .station-dot.up { left: calc(50% + 26px); }
 
     .station-dot.focus {
       border-color: #38BDF8;
@@ -434,12 +436,13 @@
       transition: top 0.35s ease;
     }
 
-    .train-pin.up {
+    /* 하행(왼쪽 트랙 바깥), 상행(오른쪽 트랙 바깥) */
+    .train-pin.down {
       right: calc(50% + 36px);
       align-items: flex-end;
     }
 
-    .train-pin.down {
+    .train-pin.up {
       left: calc(50% + 36px);
       align-items: flex-start;
     }
@@ -453,8 +456,8 @@
       transform: translateY(-50%);
     }
 
-    .train-pin.up .train-connector { right: -10px; }
-    .train-pin.down .train-connector { left: -10px; }
+    .train-pin.down .train-connector { right: -10px; }
+    .train-pin.up .train-connector { left: -10px; }
 
     .train-badge {
       display: inline-flex;
@@ -470,12 +473,12 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
-    .train-pin.up .train-badge {
-      background: linear-gradient(135deg, #0284C7, #00A5DE);
-    }
-
     .train-pin.down .train-badge {
       background: linear-gradient(135deg, #4F46E5, #6366F1);
+    }
+
+    .train-pin.up .train-badge {
+      background: linear-gradient(135deg, #0284C7, #00A5DE);
     }
 
     .train-badge.arrived {
@@ -754,7 +757,7 @@
       <span id="noticeText">API 연동 실패로 시뮬레이션 모드로 표시 중입니다.</span>
     </div>
 
-    <!-- Top Compact Boarding Arrival Lists (2 stations x 2 upcoming trains) -->
+    <!-- Top Compact Boarding Arrival Lists (하행 왼쪽, 상행 오른쪽) -->
     <section class="boarding-grid">
       <div class="boarding-card">
         <div class="boarding-header">
@@ -773,23 +776,23 @@
       </div>
     </section>
 
-    <!-- Dual-Track Live Map -->
+    <!-- Dual-Track Live Map (하행 왼쪽, 상행 오른쪽) -->
     <section class="track-card">
       <div class="track-header">
         <h2>실시간 구간 열차 위치</h2>
         <span class="track-hint">열차 터치 → 호차별 혼잡도</span>
       </div>
       <div class="dir-labels">
-        <div><strong>▲ 길음 방면 (상행)</strong>불암산·진접행</div>
-        <div><strong>역</strong></div>
         <div><strong>▼ 한성대 방면 (하행)</strong>사당·오이도행</div>
+        <div><strong>역</strong></div>
+        <div><strong>▲ 길음 방면 (상행)</strong>불암산·진접행</div>
       </div>
       <div class="map-area" id="mapArea">
         <div class="focus-zone">
           <span class="focus-zone-label">핵심 구간</span>
         </div>
-        <div class="track-line up"></div>
         <div class="track-line down"></div>
+        <div class="track-line up"></div>
         <div id="stationsLayer"></div>
         <div id="trainsLayer"></div>
       </div>
@@ -1000,11 +1003,9 @@
         const idx = ALL_STATIONS.indexOf(t.statnNm);
         if (idx === -1) continue;
 
-        // dirCode "1"(하행, 한성대 방면): index가 증가하는 방향이므로 idx <= targetIdx 인 열차
-        // dirCode "0"(상행, 길음 방면): index가 감소하는 방향이므로 idx >= targetIdx 인 열차
         const stopsAway = dirCode === "1" ? targetIdx - idx : idx - targetIdx;
         if (stopsAway < 0) continue;
-        if (stopsAway === 0 && t.trainSttus === "2") continue; // 이미 출발한 열차 제외
+        if (stopsAway === 0 && t.trainSttus === "2") continue;
 
         candidates.push({ ...t, stopsAway });
       }
@@ -1020,9 +1021,9 @@
     function renderStations() {
       stationsLayer.innerHTML = MAP_STATIONS.map(s => `
         <div class="station-row" style="top: ${s.top}%">
-          <div class="station-dot up ${s.focus ? "focus" : ""}"></div>
-          <div class="station-label ${s.focus ? "focus" : ""}">${s.name}</div>
           <div class="station-dot down ${s.focus ? "focus" : ""}"></div>
+          <div class="station-label ${s.focus ? "focus" : ""}">${s.name}</div>
+          <div class="station-dot up ${s.focus ? "focus" : ""}"></div>
         </div>
       `).join("");
     }
@@ -1030,11 +1031,10 @@
     function calcTrainTop(train) {
       const base = MAP_STATION_TOP[train.statnNm];
       if (base === undefined) return null;
-      // 진행 방향에 따라 역 기준 미세 오프셋 적용
-      const dir = train.updnLine === "0" ? -1 : 1; // 0: 위쪽(상행), 1: 아래쪽(하행)
-      if (train.trainSttus === "0") return base - dir * 4.5; // 진입 중
-      if (train.trainSttus === "2") return base + dir * 4.5; // 출발 이동 중
-      return base; // 도착
+      const dir = train.updnLine === "0" ? -1 : 1;
+      if (train.trainSttus === "0") return base - dir * 4.5;
+      if (train.trainSttus === "2") return base + dir * 4.5;
+      return base;
     }
 
     function renderArrivalList(el, list) {
@@ -1064,7 +1064,6 @@
         .map(t => ({ ...t, top: calcTrainTop(t) }))
         .filter(t => t.top !== null);
 
-      // 같은 방향에서 배지가 겹치지 않도록 최소 간격(11%) 보정
       ["0", "1"].forEach(dir => {
         const group = visible.filter(t => t.updnLine === dir).sort((a, b) => a.top - b.top);
         for (let i = 1; i < group.length; i++) {
@@ -1153,7 +1152,6 @@
       popCars.innerHTML = "";
       popRec.textContent = "추천: 계산 중…";
 
-      // Anchor positioning with viewport clamping
       const rect = anchorEl.getBoundingClientRect();
       congestionPopover.classList.add("open");
       popoverBackdrop.classList.add("open");
@@ -1202,7 +1200,6 @@
       popoverBackdrop.classList.remove("open");
     }
 
-    // Delegated Click for trains & arrival rows
     document.addEventListener("click", (e) => {
       const target = e.target.closest("[data-train-no]");
       if (target) {
@@ -1214,14 +1211,12 @@
     popoverBackdrop.addEventListener("click", closePopover);
     popClose.addEventListener("click", closePopover);
 
-    // Refresh & Countdown
     document.getElementById("refreshBtn").addEventListener("click", () => {
       STATE.countdown = REFRESH_SECONDS;
       countdownText.textContent = `${STATE.countdown}초`;
       fetchTrains();
     });
 
-    // Settings Modal
     document.getElementById("settingsBtn").addEventListener("click", () => {
       proxyInput.value = STATE.proxyUrl;
       seoulKeyInput.value = STATE.seoulKey;
@@ -1245,7 +1240,6 @@
       fetchTrains();
     });
 
-    // Boot
     updateClock();
     setInterval(updateClock, 1000);
     setInterval(() => {
