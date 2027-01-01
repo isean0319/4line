@@ -189,6 +189,11 @@
       z-index: 1;
     }
 
+    /* Free OpenStreetMap Dark Mode Filter */
+    .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(90%);
+    }
+
     /* Custom Marker */
     .hot-pin {
       display: flex;
@@ -581,16 +586,15 @@
     const forecastHours = document.getElementById("forecastHours");
     const sheetTip = document.getElementById("sheetTip");
 
-    // Initialize Leaflet map with CartoDB Dark Matter tiles
+    // Initialize Leaflet map with Free OpenStreetMap tiles + dark filter
     const map = L.map("map", {
       center: [37.543, 126.995],
       zoom: 12,
       zoomControl: false
     });
 
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
-      subdomains: "abcd",
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap",
       maxZoom: 19
     }).addTo(map);
 
@@ -640,7 +644,7 @@
       const base = (STATE.proxyUrl || DEFAULT_PROXY_URL).replace(/\/+$/, "");
       let successCount = 0;
 
-      const targets = HOTSPOTS.slice(0, 6); // 첫 테스트용 6곳 호출 (전체 25곳 확장 가능)
+      const targets = HOTSPOTS.slice(0, 6);
       await Promise.all(targets.map(async (spot) => {
         try {
           const url = `${base}/?type=citydata&key=${encodeURIComponent(STATE.seoulKey.trim())}&area=${encodeURIComponent(spot.name)}`;
