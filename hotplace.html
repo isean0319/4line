@@ -119,16 +119,22 @@
       font-weight: 700;
     }
 
-    .mode-badge.sim {
-      background: rgba(245, 158, 11, 0.16);
-      color: #FBBF24;
-      border: 1px solid rgba(245, 158, 11, 0.35);
+    .mode-badge.wait {
+      background: rgba(148, 163, 184, 0.16);
+      color: #CBD5E1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
     }
 
     .mode-badge.live {
       background: rgba(34, 197, 94, 0.16);
       color: #4ADE80;
       border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .mode-badge.loading {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38BDF8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
     .dot {
@@ -159,6 +165,55 @@
       font-size: 14px;
     }
     .icon-btn:active { transform: scale(0.94); }
+
+    /* 지역 추가 드롭다운 바 */
+    .add-area-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .area-select {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+    }
+
+    .area-select:focus {
+      border-color: var(--accent);
+    }
+
+    .add-btn {
+      flex-shrink: 0;
+      background: #0284C7;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .add-btn:active { transform: scale(0.96); }
+    .add-btn:disabled {
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
 
     /* 필터 바 */
     .filter-row {
@@ -198,7 +253,30 @@
       z-index: 1;
     }
 
-    /* 커스텀 핀 (가독성 개선) */
+    /* 빈 상태 안내 배너 */
+    .empty-banner {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 150px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 450;
+      background: rgba(11, 17, 32, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #E2E8F0;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      max-width: calc(100% - 32px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+    .empty-banner.show { display: block; }
+
+    /* 커스텀 실시간 핀 */
     .hot-pin {
       display: flex;
       flex-direction: column;
@@ -224,7 +302,7 @@
     .pin-label {
       margin-top: 3px;
       background: rgba(11, 17, 32, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #FFFFFF;
       padding: 2px 6px;
       border-radius: 6px;
@@ -238,13 +316,23 @@
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
     }
 
+    .pin-live-tag {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 6px #4ADE80;
+      flex-shrink: 0;
+    }
+
     .pin-pct {
       font-size: 9.5px;
       font-weight: 800;
     }
 
     .hot-pin.selected .pin-label {
-      border-color: rgba(56, 189, 248, 0.8);
+      border-color: rgba(56, 189, 248, 0.85);
       background: rgba(15, 23, 42, 0.98);
     }
 
@@ -268,9 +356,7 @@
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .detail-sheet.open {
-      transform: translateY(0);
-    }
+    .detail-sheet.open { transform: translateY(0); }
 
     .sheet-handle {
       width: 38px;
@@ -303,6 +389,24 @@
       margin-top: 3px;
     }
 
+    .sheet-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .remove-spot-btn {
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.14);
+      color: #FCA5A5;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .sheet-close {
       width: 26px;
       height: 26px;
@@ -315,7 +419,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
     }
 
     .stat-pills {
@@ -335,45 +438,25 @@
       color: #E2E8F0;
     }
 
-    .forecast-box {
+    .msg-box {
       background: rgba(11, 17, 32, 0.65);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 9px 10px 8px;
+      padding: 10px 11px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #E2E8F0;
       margin-bottom: 8px;
     }
 
-    .forecast-title {
-      font-size: 10.5px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .chart-svg {
-      width: 100%;
-      height: 54px;
-      display: block;
-    }
-
-    .forecast-hours {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9.5px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
     .tip-line {
-      font-size: 11.5px;
-      color: #CBD5E1;
+      font-size: 11px;
+      color: var(--muted);
       display: flex;
       align-items: center;
-      gap: 5px;
+      justify-content: space-between;
+      gap: 6px;
     }
-
-    .tip-line strong { color: #fff; }
 
     /* 설정 모달 */
     .modal-backdrop {
@@ -473,9 +556,9 @@
           <div class="title-wrap">
             <h1>서울 실시간 핫플 지도</h1>
             <div class="meta-row">
-              <span id="modeBadge" class="mode-badge sim"><span class="dot"></span>시뮬레이션</span>
+              <span id="modeBadge" class="mode-badge wait"><span class="dot"></span>대기</span>
               <span id="clockText">--:--:--</span>
-              <span>· 25개 주요 지역</span>
+              <span id="liveCountText">· 실시간 0곳</span>
             </div>
           </div>
         </div>
@@ -483,6 +566,14 @@
           <button class="icon-btn" id="refreshBtn" title="새로고침" aria-label="새로고침">↻</button>
           <button class="icon-btn" id="settingsBtn" title="API 설정" aria-label="API 설정">⚙</button>
         </div>
+      </div>
+
+      <!-- 실시간 API 지원 지역 추가 드롭다운 -->
+      <div class="add-area-row">
+        <select class="area-select" id="areaSelect" aria-label="실시간 API 지역 선택">
+          <option value="">보고 싶은 실시간 지역 추가...</option>
+        </select>
+        <button class="add-btn" id="addAreaBtn">추가</button>
       </div>
 
       <div class="filter-row" id="filterRow">
@@ -497,29 +588,28 @@
     <div id="map"></div>
   </div>
 
+  <div class="empty-banner" id="emptyBanner"></div>
+
   <!-- 하단 상세 정보 시트 -->
   <section class="detail-sheet" id="detailSheet" aria-label="핫플 상세 정보">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
       <div>
-        <div class="sheet-title" id="sheetTitle">성수카페거리</div>
-        <div class="sheet-status" id="sheetStatus">약간 붐빔 · 인구 약 24,000명</div>
+        <div class="sheet-title" id="sheetTitle">지역명</div>
+        <div class="sheet-status" id="sheetStatus">혼잡도</div>
       </div>
-      <button class="sheet-close" id="sheetClose" aria-label="닫기">✕</button>
+      <div class="sheet-head-actions">
+        <button class="remove-spot-btn" id="removeSpotBtn" title="지도에서 숨기기">숨기기</button>
+        <button class="sheet-close" id="sheetClose" aria-label="닫기">✕</button>
+      </div>
     </div>
 
     <div class="stat-pills" id="sheetStats"></div>
-
-    <div class="forecast-box">
-      <div class="forecast-title">
-        <span>시간대별 혼잡도 예측</span>
-        <span id="forecastRange">향후 12시간</span>
-      </div>
-      <svg class="chart-svg" id="forecastSvg" viewBox="0 0 300 54" preserveAspectRatio="none"></svg>
-      <div class="forecast-hours" id="forecastHours"></div>
+    <div class="msg-box" id="sheetMsg"></div>
+    <div class="tip-line">
+      <span id="sheetTime">기준 시각: -</span>
+      <span>서울시 실시간 도시데이터 API</span>
     </div>
-
-    <div class="tip-line" id="sheetTip"></div>
   </section>
 
   <!-- API 설정 모달 -->
@@ -534,7 +624,7 @@
       <div class="field">
         <label for="seoulKeyInput">서울 열린데이터광장 인증키 (OA-21285)</label>
         <input type="text" id="seoulKeyInput" placeholder="인증키 붙여넣기" />
-        <div class="field-hint">미입력 시에는 시간대 기반 시뮬레이션 데이터로 표시됩니다.</div>
+        <div class="field-hint">시뮬레이션 없이 <strong>실시간 API 응답이 오는 지역만</strong> 지도에 핀으로 표시됩니다.</div>
       </div>
       <div class="modal-actions">
         <button class="btn btn-secondary" id="closeSettingsBtn">닫기</button>
@@ -546,55 +636,80 @@
   <script>
     const DEFAULT_PROXY_URL = "https://subway-proxy.deletesw.workers.dev";
 
-    const HOTSPOTS = [
-      { id: "gangnam", name: "강남역", short: "강남역", lat: 37.4979, lng: 127.0276, cat: "상권", base: 86, age20: 36, age30: 32, female: 52 },
-      { id: "hongdae", name: "홍대 관광특구", short: "홍대", lat: 37.5563, lng: 126.9237, cat: "상권", base: 84, age20: 48, age30: 24, female: 55 },
-      { id: "myeongdong", name: "명동 관광특구", short: "명동", lat: 37.5636, lng: 126.9827, cat: "상권", base: 72, age20: 29, age30: 28, female: 56 },
-      { id: "jamsil", name: "잠실 관광특구", short: "잠실", lat: 37.5133, lng: 127.1001, cat: "상권", base: 76, age20: 31, age30: 29, female: 54 },
-      { id: "dongdaemun", name: "동대문 관광특구", short: "동대문", lat: 37.5665, lng: 127.0092, cat: "상권", base: 64, age20: 26, age30: 27, female: 53 },
-      { id: "itaewon", name: "이태원 관광특구", short: "이태원", lat: 37.5345, lng: 126.9946, cat: "상권", base: 68, age20: 39, age30: 31, female: 49 },
-      { id: "seongsu", name: "성수카페거리", short: "성수", lat: 37.5446, lng: 127.0560, cat: "핫플", base: 74, age20: 42, age30: 28, female: 54 },
-      { id: "garosu", name: "가로수길", short: "가로수길", lat: 37.5208, lng: 127.0229, cat: "핫플", base: 56, age20: 35, age30: 30, female: 58 },
-      { id: "apgujeong", name: "압구정로데오거리", short: "압구정", lat: 37.5273, lng: 127.0394, cat: "핫플", base: 62, age20: 38, age30: 33, female: 55 },
-      { id: "ikseon", name: "익선동", short: "익선동", lat: 37.5743, lng: 126.9897, cat: "핫플", base: 66, age20: 34, age30: 31, female: 57 },
-      { id: "bukchon", name: "북촌한옥마을", short: "북촌", lat: 37.5826, lng: 126.9830, cat: "명소", base: 54, age20: 24, age30: 26, female: 56 },
-      { id: "yeonnam", name: "연남동", short: "연남동", lat: 37.5618, lng: 126.9255, cat: "핫플", base: 69, age20: 45, age30: 27, female: 56 },
-      { id: "kondae", name: "건대입구역", short: "건대입구", lat: 37.5404, lng: 127.0695, cat: "상권", base: 71, age20: 46, age30: 23, female: 51 },
-      { id: "hyehwa", name: "혜화역", short: "혜화", lat: 37.5821, lng: 127.0019, cat: "상권", base: 58, age20: 37, age30: 24, female: 55 },
-      { id: "yeouido", name: "여의도", short: "여의도", lat: 37.5219, lng: 126.9242, cat: "업무", base: 65, age20: 22, age30: 35, female: 47 },
-      { id: "gwanghwamun", name: "광화문·덕수궁", short: "광화문", lat: 37.5716, lng: 126.9769, cat: "업무", base: 61, age20: 21, age30: 29, female: 49 },
-      { id: "seolleung", name: "선릉역", short: "선릉", lat: 37.5045, lng: 127.0490, cat: "업무", base: 59, age20: 20, age30: 38, female: 46 },
-      { id: "mice", name: "강남 MICE 관광특구", short: "코엑스", lat: 37.5117, lng: 127.0593, cat: "상권", base: 70, age20: 27, age30: 31, female: 52 },
-      { id: "seoulst", name: "서울역", short: "서울역", lat: 37.5547, lng: 126.9707, cat: "교통", base: 73, age20: 24, age30: 27, female: 48 },
-      { id: "banpo", name: "반포한강공원", short: "반포한강", lat: 37.5099, lng: 126.9954, cat: "공원", base: 34, age20: 36, age30: 29, female: 52 },
-      { id: "ttukseom", name: "뚝섬한강공원", short: "뚝섬한강", lat: 37.5293, lng: 127.0699, cat: "공원", base: 38, age20: 39, age30: 28, female: 53 },
-      { id: "yeouihangang", name: "여의도한강공원", short: "여의한강", lat: 37.5269, lng: 126.9336, cat: "공원", base: 42, age20: 38, age30: 27, female: 52 },
-      { id: "seoulforest", name: "서울숲공원", short: "서울숲", lat: 37.5444, lng: 127.0374, cat: "공원", base: 46, age20: 34, age30: 32, female: 56 },
-      { id: "botanic", name: "서울식물원·마곡나루역", short: "서울식물원", lat: 37.5673, lng: 126.8350, cat: "공원", base: 31, age20: 21, age30: 34, female: 53 },
-      { id: "namsan", name: "남산공원", short: "남산", lat: 37.5512, lng: 126.9882, cat: "공원", base: 36, age20: 26, age30: 25, female: 51 }
+    // 서울시 실시간 도시데이터(OA-21285) 지원 주요 장소 목록
+    const ALL_API_SPOTS = [
+      { id: "gangnam", name: "강남역", short: "강남역", lat: 37.4979, lng: 127.0276, cat: "발달상권" },
+      { id: "hongdae", name: "홍대 관광특구", short: "홍대", lat: 37.5563, lng: 126.9237, cat: "관광특구" },
+      { id: "myeongdong", name: "명동 관광특구", short: "명동", lat: 37.5636, lng: 126.9827, cat: "관광특구" },
+      { id: "jamsil", name: "잠실 관광특구", short: "잠실", lat: 37.5133, lng: 127.1001, cat: "관광특구" },
+      { id: "dongdaemun", name: "동대문 관광특구", short: "동대문", lat: 37.5665, lng: 127.0092, cat: "관광특구" },
+      { id: "itaewon", name: "이태원 관광특구", short: "이태원", lat: 37.5345, lng: 126.9946, cat: "관광특구" },
+      { id: "seongsu", name: "성수카페거리", short: "성수", lat: 37.5446, lng: 127.0560, cat: "발달상권" },
+      { id: "garosu", name: "가로수길", short: "가로수길", lat: 37.5208, lng: 127.0229, cat: "발달상권" },
+      { id: "apgujeong", name: "압구정로데오거리", short: "압구정", lat: 37.5273, lng: 127.0394, cat: "발달상권" },
+      { id: "ikseon", name: "익선동", short: "익선동", lat: 37.5743, lng: 126.9897, cat: "고궁·문화유산" },
+      { id: "bukchon", name: "북촌한옥마을", short: "북촌", lat: 37.5826, lng: 126.9830, cat: "고궁·문화유산" },
+      { id: "yeonnam", name: "연남동", short: "연남동", lat: 37.5618, lng: 126.9255, cat: "발달상권" },
+      { id: "kondae", name: "건대입구역", short: "건대입구", lat: 37.5404, lng: 127.0695, cat: "발달상권" },
+      { id: "hyehwa", name: "혜화역", short: "혜화", lat: 37.5821, lng: 127.0019, cat: "발달상권" },
+      { id: "yeouido", name: "여의도", short: "여의도", lat: 37.5219, lng: 126.9242, cat: "인구밀집지역" },
+      { id: "gwanghwamun", name: "광화문·덕수궁", short: "광화문", lat: 37.5716, lng: 126.9769, cat: "고궁·문화유산" },
+      { id: "seolleung", name: "선릉역", short: "선릉", lat: 37.5045, lng: 127.0490, cat: "발달상권" },
+      { id: "mice", name: "강남 MICE 관광특구", short: "코엑스", lat: 37.5117, lng: 127.0593, cat: "관광특구" },
+      { id: "seoulst", name: "서울역", short: "서울역", lat: 37.5547, lng: 126.9707, cat: "인구밀집지역" },
+      { id: "banpo", name: "반포한강공원", short: "반포한강", lat: 37.5099, lng: 126.9954, cat: "공원" },
+      { id: "ttukseom", name: "뚝섬한강공원", short: "뚝섬한강", lat: 37.5293, lng: 127.0699, cat: "공원" },
+      { id: "yeouihangang", name: "여의도한강공원", short: "여의한강", lat: 37.5269, lng: 126.9336, cat: "공원" },
+      { id: "seoulforest", name: "서울숲공원", short: "서울숲", lat: 37.5444, lng: 127.0374, cat: "공원" },
+      { id: "botanic", name: "서울식물원·마곡나루역", short: "서울식물원", lat: 37.5673, lng: 126.8350, cat: "공원" },
+      { id: "namsan", name: "남산공원", short: "남산", lat: 37.5512, lng: 126.9882, cat: "공원" },
+      { id: "sinchon", name: "신촌·이대역", short: "신촌·이대", lat: 37.5559, lng: 126.9369, cat: "발달상권" },
+      { id: "jamsil_st", name: "잠실종합운동장", short: "종합운동장", lat: 37.5152, lng: 127.0728, cat: "공원" },
+      { id: "yongsan", name: "용산역", short: "용산역", lat: 37.5299, lng: 126.9648, cat: "인구밀집지역" },
+      { id: "wangsimni", name: "왕십리역", short: "왕십리", lat: 37.5612, lng: 127.0377, cat: "발달상권" },
+      { id: "sungshin", name: "성신여대입구역", short: "성신여대", lat: 37.5926, lng: 127.0165, cat: "발달상권" }
     ];
+
+    const DEFAULT_ACTIVE_IDS = [
+      "gangnam", "hongdae", "myeongdong", "jamsil", "dongdaemun",
+      "itaewon", "seongsu", "yeouido", "gwanghwamun", "kondae", "hyehwa", "seoulst"
+    ];
+
+    function loadSavedIds() {
+      try {
+        const raw = localStorage.getItem("hp_active_ids");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {}
+      return [...DEFAULT_ACTIVE_IDS];
+    }
 
     const STATE = {
       proxyUrl: localStorage.getItem("hp_proxy_url") || DEFAULT_PROXY_URL,
       seoulKey: localStorage.getItem("hp_seoul_key") || "",
+      activeIds: loadSavedIds(),
       filter: "all",
       selectedId: null,
-      data: {},
-      markers: {},
-      isLive: false
+      data: {}, // 오직 실시간 API 응답이 온 데이터만 저장
+      markers: {}
     };
 
     const clockText = document.getElementById("clockText");
     const modeBadge = document.getElementById("modeBadge");
+    const liveCountText = document.getElementById("liveCountText");
+    const emptyBanner = document.getElementById("emptyBanner");
+    const areaSelect = document.getElementById("areaSelect");
+    const addAreaBtn = document.getElementById("addAreaBtn");
     const detailSheet = document.getElementById("detailSheet");
     const sheetTitle = document.getElementById("sheetTitle");
     const sheetStatus = document.getElementById("sheetStatus");
     const sheetStats = document.getElementById("sheetStats");
-    const forecastSvg = document.getElementById("forecastSvg");
-    const forecastHours = document.getElementById("forecastHours");
-    const sheetTip = document.getElementById("sheetTip");
+    const sheetMsg = document.getElementById("sheetMsg");
+    const sheetTime = document.getElementById("sheetTime");
 
-    // 무료·고대비 다크 지도: Esri World Dark Gray Canvas (베이스 + 라벨 레이어 분리)
+    // 무료·고대비 다크 지도: Esri World Dark Gray Canvas
     const map = L.map("map", {
       center: [37.542, 126.995],
       zoom: 12,
@@ -613,95 +728,143 @@
       opacity: 0.85
     }).addTo(map);
 
-    function levelInfo(pct) {
-      if (pct >= 80) return { label: "붐빔", color: "#EF4444", key: "busy", tip: "매우 혼잡합니다. 여유 시간대 방문을 추천해요." };
-      if (pct >= 62) return { label: "약간 붐빔", color: "#F97316", key: "busy", tip: "조금 붐비지만 지금 방문하기 괜찮은 편입니다." };
-      if (pct >= 45) return { label: "보통", color: "#F59E0B", key: "normal", tip: "쾌적하게 이동하고 즐기기 좋은 상태입니다." };
-      return { label: "여유", color: "#22C55E", key: "relaxed", tip: "한산하고 여유롭습니다. 눈치게임 성공!" };
+    function levelInfo(lvl) {
+      if (lvl === "붐빔") return { label: "붐빔", color: "#EF4444", key: "busy", pct: 88 };
+      if (lvl === "약간 붐빔") return { label: "약간 붐빔", color: "#F97316", key: "busy", pct: 72 };
+      if (lvl === "보통") return { label: "보통", color: "#F59E0B", key: "normal", pct: 52 };
+      return { label: "여유", color: "#22C55E", key: "relaxed", pct: 30 };
     }
 
-    function simulateSpot(spot) {
-      const hour = new Date().getHours();
-      const isWeekend = [0, 6].includes(new Date().getDay());
-      const eveningBoost = (hour >= 17 && hour <= 21) ? 10 : (hour >= 2 && hour <= 7 ? -28 : 0);
-      const weekendBoost = (isWeekend && (spot.cat === "공원" || spot.cat === "핫플")) ? 12 : 0;
-      const hash = spot.name.length * 7 + (hour % 5) * 3;
-      const jitter = (hash % 15) - 7;
-      const pct = Math.max(15, Math.min(98, Math.round(spot.base + eveningBoost + weekendBoost + jitter)));
-      const pop = Math.round(pct * (spot.cat === "상권" ? 420 : 210));
-      const forecast = Array.from({ length: 7 }, (_, i) => {
-        const wave = Math.sin((i + 1) * 0.85 + (spot.base % 5)) * 16;
-        return Math.max(15, Math.min(98, Math.round(pct + wave - (i >= 4 ? 10 : 0))));
+    function saveActiveIds() {
+      localStorage.setItem("hp_active_ids", JSON.stringify(STATE.activeIds));
+    }
+
+    function renderDropdown() {
+      const available = ALL_API_SPOTS.filter(s => !STATE.activeIds.includes(s.id));
+      areaSelect.innerHTML = `<option value="">보고 싶은 실시간 지역 추가 (${available.length}곳)</option>`;
+
+      if (available.length === 0) {
+        areaSelect.innerHTML = `<option value="">모든 지원 지역이 추가되었습니다</option>`;
+        addAreaBtn.disabled = true;
+        return;
+      }
+
+      addAreaBtn.disabled = false;
+      const groups = {};
+      available.forEach(s => {
+        if (!groups[s.cat]) groups[s.cat] = [];
+        groups[s.cat].push(s);
       });
+
+      Object.keys(groups).forEach(cat => {
+        const og = document.createElement("optgroup");
+        og.label = cat;
+        groups[cat].forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.name;
+          og.appendChild(opt);
+        });
+        areaSelect.appendChild(og);
+      });
+    }
+
+    function setBadge(state, text) {
+      modeBadge.className = `mode-badge ${state}`;
+      modeBadge.innerHTML = `<span class="dot"></span>${text}`;
+    }
+
+    function showEmptyBanner(msg) {
+      if (!msg) {
+        emptyBanner.classList.remove("show");
+        return;
+      }
+      emptyBanner.textContent = msg;
+      emptyBanner.classList.add("show");
+    }
+
+    async function fetchSpot(spot) {
+      const base = (STATE.proxyUrl || DEFAULT_PROXY_URL).replace(/\/+$/, "");
+      const url = `${base}/?type=citydata&key=${encodeURIComponent(STATE.seoulKey.trim())}&area=${encodeURIComponent(spot.name)}`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) return null;
+      const json = await res.json();
+      const row = json?.["SeoulRtd.citydata_ppltn"]?.[0];
+      if (!row || !row.AREA_CONGEST_LVL) return null;
+
+      const info = levelInfo(row.AREA_CONGEST_LVL);
+      const minP = Number(row.AREA_PPLTN_MIN || 0);
+      const maxP = Number(row.AREA_PPLTN_MAX || 0);
+      const avgPop = (minP && maxP) ? Math.round((minP + maxP) / 2) : (maxP || minP);
+
       return {
-        pct,
-        pop,
-        age20: spot.age20,
-        age30: spot.age30,
-        female: spot.female,
-        male: 100 - spot.female,
-        forecast,
-        live: false
+        lvl: row.AREA_CONGEST_LVL,
+        msg: row.AREA_CONGEST_MSG || "",
+        color: info.color,
+        key: info.key,
+        pct: info.pct,
+        minPop: minP,
+        maxPop: maxP,
+        pop: avgPop,
+        age20: Math.round(Number(row.PPLTN_RATE_20 || 0)),
+        age30: Math.round(Number(row.PPLTN_RATE_30 || 0)),
+        female: Math.round(Number(row.FEMALE_PPLTN_RATE || 0)),
+        male: Math.round(Number(row.MALE_PPLTN_RATE || 0)),
+        time: row.PPLTN_TIME || ""
       };
     }
 
     async function loadAllData() {
-      HOTSPOTS.forEach(s => { STATE.data[s.id] = simulateSpot(s); });
+      STATE.data = {};
+      renderMarkers();
 
       if (!STATE.seoulKey.trim()) {
-        setMode(false);
-        renderMarkers();
-        if (STATE.selectedId) openDetail(STATE.selectedId);
+        setBadge("wait", "키 필요");
+        liveCountText.textContent = "· 실시간 0곳";
+        showEmptyBanner("우측 상단 ⚙ 설정에서 서울 열린데이터광장 인증키를 입력하면 실시간 핀이 표시됩니다.");
         return;
       }
 
-      const base = (STATE.proxyUrl || DEFAULT_PROXY_URL).replace(/\/+$/, "");
+      setBadge("loading", "조회 중");
+      showEmptyBanner("");
+
+      const activeSpots = ALL_API_SPOTS.filter(s => STATE.activeIds.includes(s.id));
       let successCount = 0;
 
-      const targets = HOTSPOTS.slice(0, 12);
-      await Promise.all(targets.map(async (spot) => {
+      await Promise.all(activeSpots.map(async (spot) => {
         try {
-          const url = `${base}/?type=citydata&key=${encodeURIComponent(STATE.seoulKey.trim())}&area=${encodeURIComponent(spot.name)}`;
-          const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) return;
-          const json = await res.json();
-          const row = json?.["SeoulRtd.citydata_ppltn"]?.[0];
-          if (!row) return;
-          const lvl = row.AREA_CONGEST_LVL;
-          const pctMap = { "여유": 30, "보통": 52, "약간 붐빔": 72, "붐빔": 88 };
-          const avgPop = Math.round((Number(row.AREA_PPLTN_MIN || 0) + Number(row.AREA_PPLTN_MAX || 0)) / 2);
-          STATE.data[spot.id] = {
-            pct: pctMap[lvl] || 55,
-            pop: avgPop || STATE.data[spot.id].pop,
-            age20: Math.round(Number(row.PPLTN_RATE_20 || spot.age20)),
-            age30: Math.round(Number(row.PPLTN_RATE_30 || spot.age30)),
-            female: Math.round(Number(row.FEMALE_PPLTN_RATE || spot.female)),
-            male: Math.round(Number(row.MALE_PPLTN_RATE || (100 - spot.female))),
-            forecast: STATE.data[spot.id].forecast,
-            live: true
-          };
-          successCount++;
+          const d = await fetchSpot(spot);
+          if (d) {
+            STATE.data[spot.id] = d;
+            successCount++;
+          }
         } catch {}
       }));
 
-      setMode(successCount > 0);
+      liveCountText.textContent = `· 실시간 ${successCount}곳`;
+
+      if (successCount > 0) {
+        setBadge("live", "실시간");
+        showEmptyBanner("");
+      } else {
+        setBadge("wait", "응답 없음");
+        showEmptyBanner("실시간 API 응답이 없습니다. 프록시 주소와 인증키를 확인해 주세요.");
+      }
+
       renderMarkers();
-      if (STATE.selectedId) openDetail(STATE.selectedId);
+      if (STATE.selectedId && STATE.data[STATE.selectedId]) {
+        openDetail(STATE.selectedId, false);
+      } else {
+        detailSheet.classList.remove("open");
+      }
     }
 
-    function setMode(isLive) {
-      STATE.isLive = isLive;
-      modeBadge.className = `mode-badge ${isLive ? "live" : "sim"}`;
-      modeBadge.innerHTML = `<span class="dot"></span>${isLive ? "실시간" : "시뮬레이션"}`;
-    }
-
-    function passesFilter(spot, d) {
-      const info = levelInfo(d.pct);
+    function passesFilter(d) {
       if (STATE.filter === "all") return true;
-      if (STATE.filter === "busy") return info.key === "busy";
-      if (STATE.filter === "normal") return info.key === "normal";
-      if (STATE.filter === "relaxed") return info.key === "relaxed";
-      if (STATE.filter === "youth") return (d.age20 + d.age30) >= 65;
+      if (STATE.filter === "busy") return d.key === "busy";
+      if (STATE.filter === "normal") return d.key === "normal";
+      if (STATE.filter === "relaxed") return d.key === "relaxed";
+      if (STATE.filter === "youth") return (d.age20 + d.age30) >= 60;
       return true;
     }
 
@@ -709,20 +872,20 @@
       Object.values(STATE.markers).forEach(m => map.removeLayer(m));
       STATE.markers = {};
 
-      HOTSPOTS.forEach(spot => {
+      ALL_API_SPOTS.forEach(spot => {
         const d = STATE.data[spot.id];
-        if (!d || !passesFilter(spot, d)) return;
-        const info = levelInfo(d.pct);
+        if (!d || !passesFilter(d)) return;
         const isSelected = STATE.selectedId === spot.id;
 
         const icon = L.divIcon({
           className: "",
           html: `
             <div class="hot-pin ${isSelected ? "selected" : ""}">
-              <div class="pin-dot" style="background:${info.color}"></div>
+              <div class="pin-dot" style="background:${d.color}"></div>
               <div class="pin-label">
+                <span class="pin-live-tag"></span>
                 <span>${spot.short}</span>
-                <span class="pin-pct" style="color:${info.color}">${d.pct}%</span>
+                <span class="pin-pct" style="color:${d.color}">${d.lvl}</span>
               </div>
             </div>
           `,
@@ -733,52 +896,88 @@
           icon,
           zIndexOffset: isSelected ? 1000 : 0
         }).addTo(map);
-        marker.on("click", () => openDetail(spot.id));
+        marker.on("click", () => openDetail(spot.id, true));
         STATE.markers[spot.id] = marker;
       });
     }
 
-    function renderForecastChart(values, color) {
-      const w = 300, h = 54, pad = 6;
-      const pts = values.map((v, i) => {
-        const x = pad + (i / (values.length - 1)) * (w - pad * 2);
-        const y = h - pad - ((v - 10) / 95) * (h - pad * 2);
-        return [x, y];
-      });
-      const poly = pts.map(p => p.join(",")).join(" ");
-      const area = `${pad},${h} ${poly} ${w - pad},${h}`;
-      forecastSvg.innerHTML = `
-        <polygon points="${area}" fill="${color}" fill-opacity="0.18"></polygon>
-        <polyline points="${poly}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></polyline>
-        ${pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" stroke="${color}" stroke-width="2"></circle>`).join("")}
-      `;
-
-      const nowH = new Date().getHours();
-      forecastHours.innerHTML = values.map((_, i) => `<span>${(nowH + i * 2) % 24}시</span>`).join("");
-    }
-
-    function openDetail(id) {
-      const spot = HOTSPOTS.find(s => s.id === id);
+    function openDetail(id, pan = true) {
+      const spot = ALL_API_SPOTS.find(s => s.id === id);
       const d = STATE.data[id];
       if (!spot || !d) return;
 
       STATE.selectedId = id;
-      const info = levelInfo(d.pct);
-
       sheetTitle.textContent = spot.name;
-      sheetStatus.innerHTML = `<span style="color:${info.color}">${info.label} (${d.pct}%)</span> · 추정 인구 약 ${d.pop.toLocaleString()}명`;
+      const popText = (d.minPop && d.maxPop)
+        ? `${d.minPop.toLocaleString()}~${d.maxPop.toLocaleString()}명`
+        : `${d.pop.toLocaleString()}명`;
+      sheetStatus.innerHTML = `<span style="color:${d.color}">${d.lvl}</span> · 실시간 추정 ${popText}`;
       sheetStats.innerHTML = `
         <span class="stat-pill">20대 ${d.age20}% · 30대 ${d.age30}%</span>
         <span class="stat-pill">여성 ${d.female}% · 남성 ${d.male}%</span>
-        <span class="stat-pill">${d.live ? "실시간 API" : "시뮬레이션"}</span>
+        <span class="stat-pill">${spot.cat}</span>
       `;
-      renderForecastChart(d.forecast, info.color);
-      sheetTip.innerHTML = `<span>눈치게임 지수:</span> <strong>${info.label}</strong> <span>— ${info.tip}</span>`;
+      sheetMsg.textContent = d.msg || "실시간 혼잡도 안내 메시지가 제공되지 않았습니다.";
+      sheetTime.textContent = d.time ? `기준 시각: ${d.time}` : "기준 시각: 방금";
 
       detailSheet.classList.add("open");
       renderMarkers();
-      map.panTo([spot.lat, spot.lng], { animate: true });
+      if (pan) map.panTo([spot.lat, spot.lng], { animate: true });
     }
+
+    // 드롭다운으로 실시간 API 지역 추가
+    addAreaBtn.addEventListener("click", async () => {
+      const id = areaSelect.value;
+      if (!id) return;
+      const spot = ALL_API_SPOTS.find(s => s.id === id);
+      if (!spot) return;
+
+      if (!STATE.activeIds.includes(id)) {
+        STATE.activeIds.push(id);
+        saveActiveIds();
+      }
+      renderDropdown();
+
+      if (!STATE.seoulKey.trim()) {
+        showEmptyBanner("인증키를 입력하면 추가한 지역의 실시간 데이터를 불러옵니다.");
+        return;
+      }
+
+      addAreaBtn.disabled = true;
+      addAreaBtn.textContent = "조회중";
+      try {
+        const d = await fetchSpot(spot);
+        if (d) {
+          STATE.data[spot.id] = d;
+          liveCountText.textContent = `· 실시간 ${Object.keys(STATE.data).length}곳`;
+          setBadge("live", "실시간");
+          showEmptyBanner("");
+          renderMarkers();
+          openDetail(spot.id, true);
+        } else {
+          showEmptyBanner(`"${spot.name}"은(는) 현재 실시간 API 응답이 없습니다.`);
+        }
+      } catch {
+        showEmptyBanner(`"${spot.name}" 조회 중 오류가 발생했습니다.`);
+      } finally {
+        addAreaBtn.textContent = "추가";
+        renderDropdown();
+      }
+    });
+
+    // 상세 시트에서 지역 숨기기
+    document.getElementById("removeSpotBtn").addEventListener("click", () => {
+      if (!STATE.selectedId) return;
+      const id = STATE.selectedId;
+      STATE.activeIds = STATE.activeIds.filter(x => x !== id);
+      saveActiveIds();
+      delete STATE.data[id];
+      STATE.selectedId = null;
+      detailSheet.classList.remove("open");
+      liveCountText.textContent = `· 실시간 ${Object.keys(STATE.data).length}곳`;
+      renderDropdown();
+      renderMarkers();
+    });
 
     document.getElementById("sheetClose").addEventListener("click", () => {
       STATE.selectedId = null;
@@ -828,7 +1027,8 @@
 
     updateClock();
     setInterval(updateClock, 1000);
-    loadAllData().then(() => openDetail("seongsu"));
+    renderDropdown();
+    loadAllData();
   </script>
 </body>
 </html>
