@@ -6,7 +6,11 @@
   <title>서울 실시간 핫플 지도 (눈치게임 지도)</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="서울 핫플" />
   <meta name="theme-color" content="#0B1120" />
+  <!-- 4번 시안 앱 아이콘: GitHub 저장소 같은 폴더에 icon.png로 함께 업로드 -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
@@ -586,10 +590,10 @@
     const forecastHours = document.getElementById("forecastHours");
     const sheetTip = document.getElementById("sheetTip");
 
-    // Initialize Leaflet map with Free OpenStreetMap tiles + dark filter
+    // Initialize Leaflet map with Free OpenStreetMap tiles + dark filter (zoom 13 for cleaner pins)
     const map = L.map("map", {
       center: [37.543, 126.995],
-      zoom: 12,
+      zoom: 13,
       zoomControl: false
     });
 
@@ -639,7 +643,6 @@
         return;
       }
 
-      // 기본 시뮬레이션 먼저 채운 뒤 프록시 연동 시도
       HOTSPOTS.forEach(s => { STATE.data[s.id] = simulateSpot(s); });
       const base = (STATE.proxyUrl || DEFAULT_PROXY_URL).replace(/\/+$/, "");
       let successCount = 0;
