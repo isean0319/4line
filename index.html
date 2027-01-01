@@ -115,10 +115,16 @@
       border: 1px solid rgba(34, 197, 94, 0.35);
     }
 
-    .mode-badge.sim {
-      background: rgba(245, 158, 11, 0.16);
-      color: #FBBF24;
-      border: 1px solid rgba(245, 158, 11, 0.35);
+    .mode-badge.wait {
+      background: rgba(148, 163, 184, 0.16);
+      color: #CBD5E1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .mode-badge.offline {
+      background: rgba(239, 68, 68, 0.16);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
     }
 
     .dot {
@@ -703,7 +709,7 @@
           <h1>길음 · 한성대입구 출발</h1>
           <div class="meta-row">
             <span id="clockText">--:--:--</span>
-            <span id="modeBadge" class="mode-badge sim"><span class="dot"></span>시뮬레이션</span>
+            <span id="modeBadge" class="mode-badge wait"><span class="dot"></span>대기</span>
             <span id="countdownText">15초</span>
           </div>
         </div>
@@ -716,7 +722,7 @@
 
     <div class="notice-bar" id="noticeBar">
       <span>⚠</span>
-      <span id="noticeText">API 연동 실패로 시뮬레이션 모드로 표시 중입니다.</span>
+      <span id="noticeText">실시간 API 응답이 없습니다.</span>
     </div>
 
     <!-- Two Departure Cards -->
@@ -773,7 +779,7 @@
     <div class="pop-head">
       <div class="pop-title">
         <span id="popTrainTitle">열차 정보</span>
-        <span id="popSource" class="pop-source">시뮬레이션</span>
+        <span id="popSource" class="pop-source">미제공</span>
       </div>
       <button class="pop-close" id="popClose" aria-label="닫기">✕</button>
     </div>
@@ -802,7 +808,7 @@
       <div class="field">
         <label for="dataGoKeyInput">공공데이터포털 일반 인증키 (실시간 혼잡도, 선택)</label>
         <input type="text" id="dataGoKeyInput" placeholder="Decoding 인증키 붙여넣기" />
-        <div class="field-hint">미입력 또는 미응답 시 혼잡도는 시간대 기반 시뮬레이션으로 표시됩니다.</div>
+        <div class="field-hint">미입력 또는 미응답 시 혼잡도는 미제공(-)으로 표시됩니다.</div>
       </div>
       <div class="modal-actions">
         <button class="btn btn-secondary" id="closeSettingsBtn">닫기</button>
@@ -891,15 +897,24 @@
       clockText.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     }
 
-    function setMode(isLive, errorMsg = "") {
-      STATE.isLive = isLive;
-      if (isLive) {
+    function setMode(status, errorMsg = "") {
+      STATE.isLive = status === "live";
+      if (status === "live") {
         modeBadge.className = "mode-badge live";
         modeBadge.innerHTML = `<span class="dot"></span>실시간`;
         noticeBar.classList.remove("show");
+      } else if (status === "wait") {
+        modeBadge.className = "mode-badge wait";
+        modeBadge.innerHTML = `<span class="dot"></span>대기`;
+        if (errorMsg) {
+          noticeText.textContent = errorMsg;
+          noticeBar.classList.add("show");
+        } else {
+          noticeBar.classList.remove("show");
+        }
       } else {
-        modeBadge.className = "mode-badge sim";
-        modeBadge.innerHTML = `<span class="dot"></span>시뮬레이션`;
+        modeBadge.className = "mode-badge offline";
+        modeBadge.innerHTML = `<span class="dot"></span>응답 없음`;
         if (errorMsg) {
           noticeText.textContent = errorMsg;
           noticeBar.classList.add("show");
@@ -909,23 +924,10 @@
       }
     }
 
-    function getSimulatedTrains() {
-      return [
-        // 하행 (길음역 접근)
-        { trainNo: "4209", statnNm: "길음", updnLine: "1", statnTnm: "사당", trainSttus: "0", directAt: "0" },
-        { trainNo: "4211", statnNm: "미아사거리", updnLine: "1", statnTnm: "오이도", trainSttus: "2", directAt: "0" },
-        { trainNo: "4213", statnNm: "수유", updnLine: "1", statnTnm: "안산", trainSttus: "1", directAt: "1" },
-        // 상행 (한성대입구 접근)
-        { trainNo: "4112", statnNm: "혜화", updnLine: "0", statnTnm: "불암산", trainSttus: "2", directAt: "0" },
-        { trainNo: "4114", statnNm: "동대문", updnLine: "0", statnTnm: "진접", trainSttus: "1", directAt: "0" },
-        { trainNo: "4116", statnNm: "동대문역사문화공원", updnLine: "0", statnTnm: "불암산", trainSttus: "0", directAt: "0" }
-      ];
-    }
-
     async function fetchTrains() {
       if (!STATE.seoulKey.trim()) {
-        STATE.trains = getSimulatedTrains();
-        setMode(false, "설정(⚙)에서 서울 열린데이터광장 인증키를 입력하면 실시간으로 전환됩니다.");
+        STATE.trains = [];
+        setMode("wait", "설정(⚙)에서 서울 열린데이터광장 인증키를 입력하면 실시간 열차 위치가 표시됩니다.");
         render();
         return;
       }
@@ -949,10 +951,10 @@
           trainSttus: String(t.trainSttus || "2"),
           directAt: String(t.directAt || "0")
         }));
-        setMode(true);
+        setMode("live");
       } catch (err) {
-        STATE.trains = getSimulatedTrains();
-        setMode(false, `실시간 연결 실패(${err.message}) — 시뮬레이션 모드로 표시 중`);
+        STATE.trains = [];
+        setMode("offline", `실시간 API 응답 없음 (${err.message})`);
       }
       render();
     }
@@ -1064,22 +1066,9 @@
       return "var(--green)";
     }
 
-    function getSimulatedCongestion(trainNo) {
-      let seed = 0;
-      for (let i = 0; i < trainNo.length; i++) seed += trainNo.charCodeAt(i);
-      const hour = new Date().getHours();
-      const isRush = (hour >= 7 && hour <= 9) || (hour >= 18 && hour <= 20);
-      const base = isRush ? 95 : 55;
-      return Array.from({ length: 10 }, (_, idx) => {
-        const centerBoost = 22 - Math.abs(idx - 4.5) * 4.5;
-        const wave = ((seed + idx * 17) % 27) - 12;
-        return Math.max(20, Math.min(160, Math.round(base + centerBoost + wave)));
-      });
-    }
-
     async function fetchCongestion(trainNo) {
       if (!STATE.dataGoKey.trim()) {
-        return { values: getSimulatedCongestion(trainNo), live: false };
+        return { values: null, live: false, reason: "인증키 미입력" };
       }
       const base = (STATE.proxyUrl || DEFAULT_PROXY_URL).replace(/\/+$/, "");
       const url = `${base}/?type=congestion&key=${encodeURIComponent(STATE.dataGoKey.trim())}&line=4&trainNo=${encodeURIComponent(trainNo)}`;
@@ -1090,13 +1079,21 @@
         const item = data?.response?.body?.items?.item?.[0] || data?.data?.[0];
         if (!item) throw new Error();
         const arr = [];
+        let hasValid = false;
         for (let i = 1; i <= 10; i++) {
-          const val = Number(item[`car${i}`] ?? item[`c${i}`] ?? item[`congestionCar${i}`]);
-          arr.push(Number.isFinite(val) ? val : 60);
+          const raw = item[`car${i}`] ?? item[`c${i}`] ?? item[`congestionCar${i}`];
+          const val = (raw === undefined || raw === null || raw === "") ? null : Number(raw);
+          if (Number.isFinite(val)) {
+            arr.push(val);
+            hasValid = true;
+          } else {
+            arr.push(null);
+          }
         }
-        return { values: arr, live: true };
+        if (!hasValid) throw new Error();
+        return { values: arr, live: true, reason: "" };
       } catch {
-        return { values: getSimulatedCongestion(trainNo), live: false };
+        return { values: null, live: false, reason: "API 미응답" };
       }
     }
 
@@ -1130,13 +1127,34 @@
       congestionPopover.style.left = `${left}px`;
       congestionPopover.style.top = `${top}px`;
 
-      const { values, live } = await fetchCongestion(trainNo);
+      const { values, live, reason } = await fetchCongestion(trainNo);
       if (STATE.selectedTrainNo !== trainNo) return;
 
-      popSource.textContent = live ? "실시간 API" : "시뮬레이션";
-      popSource.className = `pop-source ${live ? "live" : ""}`;
+      if (!live || !values) {
+        popSource.textContent = "미제공";
+        popSource.className = "pop-source";
+        popCars.innerHTML = Array.from({ length: 10 }, (_, i) => `
+          <div class="car-col" title="${i + 1}호차 미제공">
+            <div class="car-bar" style="height:18%; background:rgba(148,163,184,0.28)"></div>
+            <span class="car-num">${i + 1}</span>
+          </div>
+        `).join("");
+        popRec.textContent = `혼잡도: - (${reason || "미제공"})`;
+        return;
+      }
+
+      popSource.textContent = "실시간 API";
+      popSource.className = "pop-source live";
 
       popCars.innerHTML = values.map((pct, i) => {
+        if (pct === null) {
+          return `
+            <div class="car-col" title="${i + 1}호차 미제공">
+              <div class="car-bar" style="height:18%; background:rgba(148,163,184,0.28)"></div>
+              <span class="car-num">${i + 1}</span>
+            </div>
+          `;
+        }
         const h = Math.max(14, Math.min(100, Math.round((pct / 160) * 100)));
         return `
           <div class="car-col" title="${i + 1}호차 ${pct}%">
@@ -1146,12 +1164,12 @@
         `;
       }).join("");
 
-      const ranked = values
+      const validCars = values
         .map((pct, idx) => ({ car: idx + 1, pct }))
-        .sort((a, b) => a.pct - b.pct)
-        .slice(0, 2)
-        .map(x => `${x.car}호차`);
-      popRec.textContent = `추천 여유 칸: ${ranked.join(" · ")}`;
+        .filter(x => x.pct !== null)
+        .sort((a, b) => a.pct - b.pct);
+      const ranked = validCars.slice(0, 2).map(x => `${x.car}호차`);
+      popRec.textContent = ranked.length ? `추천 여유 칸: ${ranked.join(" · ")}` : "추천 여유 칸: -";
     }
 
     function closePopover() {
