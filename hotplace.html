@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>서울 실시간 핫플 지도 (눈치게임 지도)</title>
+  <title>서울 실시간 핫플 지도</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="서울 핫플" />
   <meta name="theme-color" content="#0B1120" />
-  <!-- 4번 시안 앱 아이콘: GitHub 저장소 같은 폴더에 icon.png로 함께 업로드 -->
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
-  <link rel="icon" type="image/png" href="./icon.png" />
+  <!-- 홈 화면 아이콘 (같은 폴더에 icon.png 업로드) -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2" />
+  <link rel="shortcut icon" href="./icon.png?v=2" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
@@ -47,13 +48,13 @@
       flex-direction: column;
     }
 
-    /* Top Overlay Header */
+    /* 상단 헤더 */
     .top-bar {
       position: relative;
       z-index: 500;
-      background: rgba(11, 17, 32, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: calc(env(safe-area-inset-top) + 10px) 12px 10px;
       display: flex;
@@ -71,21 +72,25 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       min-width: 0;
     }
 
-    .pulse-icon {
-      width: 28px;
-      height: 28px;
+    .brand-icon {
+      width: 30px;
+      height: 30px;
       border-radius: 9px;
-      background: linear-gradient(135deg, #0284C7, #38BDF8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.25);
       flex-shrink: 0;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+      background: #0B1120;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .title-wrap h1 {
@@ -155,7 +160,7 @@
     }
     .icon-btn:active { transform: scale(0.94); }
 
-    /* Filter Chips */
+    /* 필터 바 */
     .filter-row {
       display: flex;
       gap: 6px;
@@ -185,65 +190,65 @@
       border-color: #F1F5F9;
     }
 
-    /* Map Container */
+    /* 지도 */
     #map {
       flex: 1;
       width: 100%;
-      background: #0F172A;
+      background: #1B1E23;
       z-index: 1;
     }
 
-    /* Free OpenStreetMap Dark Mode Filter */
-    .leaflet-tile-pane {
-      filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(90%);
-    }
-
-    /* Custom Marker */
+    /* 커스텀 핀 (가독성 개선) */
     .hot-pin {
       display: flex;
       flex-direction: column;
       align-items: center;
-      transform: translate(-50%, -85%);
+      transform: translate(-50%, -82%);
       cursor: pointer;
     }
 
     .pin-dot {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      border: 2.5px solid #fff;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
       transition: transform 0.18s ease;
     }
 
     .hot-pin.selected .pin-dot {
-      transform: scale(1.35);
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.45);
+      transform: scale(1.45);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.5), 0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
     .pin-label {
       margin-top: 3px;
-      background: rgba(11, 17, 32, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      color: #fff;
+      background: rgba(11, 17, 32, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
       padding: 2px 6px;
-      border-radius: 7px;
+      border-radius: 6px;
       font-size: 10px;
       font-weight: 700;
       white-space: nowrap;
       display: flex;
-      flex-direction: column;
       align-items: center;
+      gap: 4px;
       line-height: 1.25;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
     }
 
-    .pin-sub {
-      font-size: 9px;
+    .pin-pct {
+      font-size: 9.5px;
       font-weight: 800;
     }
 
-    /* Bottom Sheet Detail Card */
+    .hot-pin.selected .pin-label {
+      border-color: rgba(56, 189, 248, 0.8);
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    /* 하단 상세 시트 */
     .detail-sheet {
       position: fixed;
       left: 0;
@@ -252,13 +257,13 @@
       z-index: 600;
       max-width: 540px;
       margin: 0 auto;
-      background: rgba(19, 28, 49, 0.96);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(19, 28, 49, 0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 20px 20px 0 0;
       padding: 8px 16px calc(env(safe-area-inset-bottom) + 14px);
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
       transform: translateY(102%);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -368,11 +373,9 @@
       gap: 5px;
     }
 
-    .tip-line strong {
-      color: #fff;
-    }
+    .tip-line strong { color: #fff; }
 
-    /* Settings Modal */
+    /* 설정 모달 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -451,9 +454,8 @@
       color: #fff;
     }
 
-    /* Leaflet dark tweak */
     .leaflet-control-attribution {
-      background: rgba(11, 17, 32, 0.7) !important;
+      background: rgba(11, 17, 32, 0.72) !important;
       color: #64748B !important;
       font-size: 9px !important;
     }
@@ -465,7 +467,9 @@
     <header class="top-bar">
       <div class="header-row">
         <div class="brand">
-          <div class="pulse-icon">📍</div>
+          <div class="brand-icon">
+            <img src="./icon.png?v=2" alt="서울 핫플" onerror="this.style.display='none'; this.parentElement.textContent='📍'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center';" />
+          </div>
           <div class="title-wrap">
             <h1>서울 실시간 핫플 지도</h1>
             <div class="meta-row">
@@ -493,7 +497,7 @@
     <div id="map"></div>
   </div>
 
-  <!-- Bottom Detail Sheet -->
+  <!-- 하단 상세 정보 시트 -->
   <section class="detail-sheet" id="detailSheet" aria-label="핫플 상세 정보">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
@@ -518,14 +522,14 @@
     <div class="tip-line" id="sheetTip"></div>
   </section>
 
-  <!-- Settings Modal -->
+  <!-- API 설정 모달 -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <h3>실시간 도시데이터 API 설정</h3>
       <div class="field">
         <label for="proxyInput">Cloudflare Workers 프록시 주소</label>
         <input type="url" id="proxyInput" placeholder="https://subway-proxy.deletesw.workers.dev" />
-        <div class="field-hint">기존 워커에 <code>type=citydata</code> 분기를 추가한 뒤 사용하세요.</div>
+        <div class="field-hint">기존 워커에 <code>type=citydata</code> 분기가 추가되어 있어야 합니다.</div>
       </div>
       <div class="field">
         <label for="seoulKeyInput">서울 열린데이터광장 인증키 (OA-21285)</label>
@@ -543,31 +547,31 @@
     const DEFAULT_PROXY_URL = "https://subway-proxy.deletesw.workers.dev";
 
     const HOTSPOTS = [
-      { id: "gangnam", name: "강남역", lat: 37.4979, lng: 127.0276, cat: "상권", base: 86, age20: 36, age30: 32, female: 52 },
-      { id: "hongdae", name: "홍대 관광특구", lat: 37.5563, lng: 126.9237, cat: "상권", base: 84, age20: 48, age30: 24, female: 55 },
-      { id: "myeongdong", name: "명동 관광특구", lat: 37.5636, lng: 126.9827, cat: "상권", base: 72, age20: 29, age30: 28, female: 56 },
-      { id: "jamsil", name: "잠실 관광특구", lat: 37.5133, lng: 127.1001, cat: "상권", base: 76, age20: 31, age30: 29, female: 54 },
-      { id: "dongdaemun", name: "동대문 관광특구", lat: 37.5665, lng: 127.0092, cat: "상권", base: 64, age20: 26, age30: 27, female: 53 },
-      { id: "itaewon", name: "이태원 관광특구", lat: 37.5345, lng: 126.9946, cat: "상권", base: 68, age20: 39, age30: 31, female: 49 },
-      { id: "seongsu", name: "성수카페거리", lat: 37.5446, lng: 127.0560, cat: "핫플", base: 74, age20: 42, age30: 28, female: 54 },
-      { id: "garosu", name: "가로수길", lat: 37.5208, lng: 127.0229, cat: "핫플", base: 56, age20: 35, age30: 30, female: 58 },
-      { id: "apgujeong", name: "압구정로데오거리", lat: 37.5273, lng: 127.0394, cat: "핫플", base: 62, age20: 38, age30: 33, female: 55 },
-      { id: "ikseon", name: "익선동", lat: 37.5743, lng: 126.9897, cat: "핫플", base: 66, age20: 34, age30: 31, female: 57 },
-      { id: "bukchon", name: "북촌한옥마을", lat: 37.5826, lng: 126.9830, cat: "명소", base: 54, age20: 24, age30: 26, female: 56 },
-      { id: "yeonnam", name: "연남동", lat: 37.5618, lng: 126.9255, cat: "핫플", base: 69, age20: 45, age30: 27, female: 56 },
-      { id: "kondae", name: "건대입구역", lat: 37.5404, lng: 127.0695, cat: "상권", base: 71, age20: 46, age30: 23, female: 51 },
-      { id: "hyehwa", name: "혜화역", lat: 37.5821, lng: 127.0019, cat: "상권", base: 58, age20: 37, age30: 24, female: 55 },
-      { id: "yeouido", name: "여의도", lat: 37.5219, lng: 126.9242, cat: "업무", base: 65, age20: 22, age30: 35, female: 47 },
-      { id: "gwanghwamun", name: "광화문·덕수궁", lat: 37.5716, lng: 126.9769, cat: "업무", base: 61, age20: 21, age30: 29, female: 49 },
-      { id: "seolleung", name: "선릉역", lat: 37.5045, lng: 127.0490, cat: "업무", base: 59, age20: 20, age30: 38, female: 46 },
-      { id: "mice", name: "강남 MICE 관광특구", lat: 37.5117, lng: 127.0593, cat: "상권", base: 70, age20: 27, age30: 31, female: 52 },
-      { id: "seoulst", name: "서울역", lat: 37.5547, lng: 126.9707, cat: "교통", base: 73, age20: 24, age30: 27, female: 48 },
-      { id: "banpo", name: "반포한강공원", lat: 37.5099, lng: 126.9954, cat: "공원", base: 34, age20: 36, age30: 29, female: 52 },
-      { id: "ttukseom", name: "뚝섬한강공원", lat: 37.5293, lng: 127.0699, cat: "공원", base: 38, age20: 39, age30: 28, female: 53 },
-      { id: "yeouihangang", name: "여의도한강공원", lat: 37.5269, lng: 126.9336, cat: "공원", base: 42, age20: 38, age30: 27, female: 52 },
-      { id: "seoulforest", name: "서울숲공원", lat: 37.5444, lng: 127.0374, cat: "공원", base: 46, age20: 34, age30: 32, female: 56 },
-      { id: "botanic", name: "서울식물원·마곡나루역", lat: 37.5673, lng: 126.8350, cat: "공원", base: 31, age20: 21, age30: 34, female: 53 },
-      { id: "namsan", name: "남산공원", lat: 37.5512, lng: 126.9882, cat: "공원", base: 36, age20: 26, age30: 25, female: 51 }
+      { id: "gangnam", name: "강남역", short: "강남역", lat: 37.4979, lng: 127.0276, cat: "상권", base: 86, age20: 36, age30: 32, female: 52 },
+      { id: "hongdae", name: "홍대 관광특구", short: "홍대", lat: 37.5563, lng: 126.9237, cat: "상권", base: 84, age20: 48, age30: 24, female: 55 },
+      { id: "myeongdong", name: "명동 관광특구", short: "명동", lat: 37.5636, lng: 126.9827, cat: "상권", base: 72, age20: 29, age30: 28, female: 56 },
+      { id: "jamsil", name: "잠실 관광특구", short: "잠실", lat: 37.5133, lng: 127.1001, cat: "상권", base: 76, age20: 31, age30: 29, female: 54 },
+      { id: "dongdaemun", name: "동대문 관광특구", short: "동대문", lat: 37.5665, lng: 127.0092, cat: "상권", base: 64, age20: 26, age30: 27, female: 53 },
+      { id: "itaewon", name: "이태원 관광특구", short: "이태원", lat: 37.5345, lng: 126.9946, cat: "상권", base: 68, age20: 39, age30: 31, female: 49 },
+      { id: "seongsu", name: "성수카페거리", short: "성수", lat: 37.5446, lng: 127.0560, cat: "핫플", base: 74, age20: 42, age30: 28, female: 54 },
+      { id: "garosu", name: "가로수길", short: "가로수길", lat: 37.5208, lng: 127.0229, cat: "핫플", base: 56, age20: 35, age30: 30, female: 58 },
+      { id: "apgujeong", name: "압구정로데오거리", short: "압구정", lat: 37.5273, lng: 127.0394, cat: "핫플", base: 62, age20: 38, age30: 33, female: 55 },
+      { id: "ikseon", name: "익선동", short: "익선동", lat: 37.5743, lng: 126.9897, cat: "핫플", base: 66, age20: 34, age30: 31, female: 57 },
+      { id: "bukchon", name: "북촌한옥마을", short: "북촌", lat: 37.5826, lng: 126.9830, cat: "명소", base: 54, age20: 24, age30: 26, female: 56 },
+      { id: "yeonnam", name: "연남동", short: "연남동", lat: 37.5618, lng: 126.9255, cat: "핫플", base: 69, age20: 45, age30: 27, female: 56 },
+      { id: "kondae", name: "건대입구역", short: "건대입구", lat: 37.5404, lng: 127.0695, cat: "상권", base: 71, age20: 46, age30: 23, female: 51 },
+      { id: "hyehwa", name: "혜화역", short: "혜화", lat: 37.5821, lng: 127.0019, cat: "상권", base: 58, age20: 37, age30: 24, female: 55 },
+      { id: "yeouido", name: "여의도", short: "여의도", lat: 37.5219, lng: 126.9242, cat: "업무", base: 65, age20: 22, age30: 35, female: 47 },
+      { id: "gwanghwamun", name: "광화문·덕수궁", short: "광화문", lat: 37.5716, lng: 126.9769, cat: "업무", base: 61, age20: 21, age30: 29, female: 49 },
+      { id: "seolleung", name: "선릉역", short: "선릉", lat: 37.5045, lng: 127.0490, cat: "업무", base: 59, age20: 20, age30: 38, female: 46 },
+      { id: "mice", name: "강남 MICE 관광특구", short: "코엑스", lat: 37.5117, lng: 127.0593, cat: "상권", base: 70, age20: 27, age30: 31, female: 52 },
+      { id: "seoulst", name: "서울역", short: "서울역", lat: 37.5547, lng: 126.9707, cat: "교통", base: 73, age20: 24, age30: 27, female: 48 },
+      { id: "banpo", name: "반포한강공원", short: "반포한강", lat: 37.5099, lng: 126.9954, cat: "공원", base: 34, age20: 36, age30: 29, female: 52 },
+      { id: "ttukseom", name: "뚝섬한강공원", short: "뚝섬한강", lat: 37.5293, lng: 127.0699, cat: "공원", base: 38, age20: 39, age30: 28, female: 53 },
+      { id: "yeouihangang", name: "여의도한강공원", short: "여의한강", lat: 37.5269, lng: 126.9336, cat: "공원", base: 42, age20: 38, age30: 27, female: 52 },
+      { id: "seoulforest", name: "서울숲공원", short: "서울숲", lat: 37.5444, lng: 127.0374, cat: "공원", base: 46, age20: 34, age30: 32, female: 56 },
+      { id: "botanic", name: "서울식물원·마곡나루역", short: "서울식물원", lat: 37.5673, lng: 126.8350, cat: "공원", base: 31, age20: 21, age30: 34, female: 53 },
+      { id: "namsan", name: "남산공원", short: "남산", lat: 37.5512, lng: 126.9882, cat: "공원", base: 36, age20: 26, age30: 25, female: 51 }
     ];
 
     const STATE = {
@@ -590,16 +594,23 @@
     const forecastHours = document.getElementById("forecastHours");
     const sheetTip = document.getElementById("sheetTip");
 
-    // Initialize Leaflet map with Free OpenStreetMap tiles + dark filter (zoom 13 for cleaner pins)
+    // 무료·고대비 다크 지도: Esri World Dark Gray Canvas (베이스 + 라벨 레이어 분리)
     const map = L.map("map", {
-      center: [37.543, 126.995],
-      zoom: 13,
+      center: [37.542, 126.995],
+      zoom: 12,
+      minZoom: 10,
+      maxZoom: 16,
       zoomControl: false
     });
 
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap",
-      maxZoom: 19
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+      maxZoom: 16
+    }).addTo(map);
+
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 16,
+      opacity: 0.85
     }).addTo(map);
 
     function levelInfo(pct) {
@@ -635,19 +646,19 @@
     }
 
     async function loadAllData() {
+      HOTSPOTS.forEach(s => { STATE.data[s.id] = simulateSpot(s); });
+
       if (!STATE.seoulKey.trim()) {
-        HOTSPOTS.forEach(s => { STATE.data[s.id] = simulateSpot(s); });
         setMode(false);
         renderMarkers();
         if (STATE.selectedId) openDetail(STATE.selectedId);
         return;
       }
 
-      HOTSPOTS.forEach(s => { STATE.data[s.id] = simulateSpot(s); });
       const base = (STATE.proxyUrl || DEFAULT_PROXY_URL).replace(/\/+$/, "");
       let successCount = 0;
 
-      const targets = HOTSPOTS.slice(0, 6);
+      const targets = HOTSPOTS.slice(0, 12);
       await Promise.all(targets.map(async (spot) => {
         try {
           const url = `${base}/?type=citydata&key=${encodeURIComponent(STATE.seoulKey.trim())}&area=${encodeURIComponent(spot.name)}`;
@@ -702,23 +713,26 @@
         const d = STATE.data[spot.id];
         if (!d || !passesFilter(spot, d)) return;
         const info = levelInfo(d.pct);
-        const selectedClass = STATE.selectedId === spot.id ? "selected" : "";
+        const isSelected = STATE.selectedId === spot.id;
 
         const icon = L.divIcon({
           className: "",
           html: `
-            <div class="hot-pin ${selectedClass}">
+            <div class="hot-pin ${isSelected ? "selected" : ""}">
               <div class="pin-dot" style="background:${info.color}"></div>
               <div class="pin-label">
-                <span>${spot.name.replace(" 관광특구", "")}</span>
-                <span class="pin-sub" style="color:${info.color}">${info.label} ${d.pct}%</span>
+                <span>${spot.short}</span>
+                <span class="pin-pct" style="color:${info.color}">${d.pct}%</span>
               </div>
             </div>
           `,
           iconSize: [0, 0]
         });
 
-        const marker = L.marker([spot.lat, spot.lng], { icon }).addTo(map);
+        const marker = L.marker([spot.lat, spot.lng], {
+          icon,
+          zIndexOffset: isSelected ? 1000 : 0
+        }).addTo(map);
         marker.on("click", () => openDetail(spot.id));
         STATE.markers[spot.id] = marker;
       });
